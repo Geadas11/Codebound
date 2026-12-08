@@ -250,6 +250,8 @@ def apply_families(table):
         if max(e["color"]) / dmean <= 1.5: albedo, mean = "tex/" + DONOR[fam][0], dmean; out[fam].append(name)
         else: (albedo, mean) = neutral[fam]; out["neutral"].append(name)
         e.update({"albedo": albedo, "normal": "tex/" + DONOR[fam][1], "tile": tile, "mean": round(mean, 4), "nstr": nstr})
+    blue, floor = table.get("CB_MAT_FLOOR_PAINT_BLUE_001"), table.get("CB_MAT_CONCRETE_FLOOR_001")
+    if blue and floor: blue.clear(); blue.update(floor)   # the blue dock-cell paint reads as a hard colour patch in the menu: same material (baked floor texture included) as the concrete around it
     print("families:", {k: len(v) for k, v in out.items()}, "| skipped (already textured, baked, emissive or transparent):", bad)
     return out
 
@@ -307,6 +309,12 @@ def export_stage():
             if ob.original.name.startswith(("CB_ROB_AGV_A_", "CB_PROP_FORKLIFT_")): continue   # no vehicles in the menu (user)
             if ob.original.name in MENU_HIDE or (inst.parent and inst.parent.original.name in MENU_HIDE): continue   # kept in Blender, left out of the menu (user)
             me = bpy.data.meshes.new_from_object(ob, preserve_all_data_layers=False, depsgraph=dg)
+            drop = {i for i, m in enumerate(me.materials) if m and m.name == "CB_MAT_DECAL_GRIME_001"}
+            if drop:   # grime decals are soft procedural blobs in Blender; as flat 35% quads they show up as dark hard-edged rectangles on the floor
+                import bmesh
+                bm = bmesh.new(); bm.from_mesh(me)
+                bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in drop], context="FACES")
+                bm.to_mesh(me); bm.free()
             if len(me.polygons) == 0: bpy.data.meshes.remove(me); continue
             made_meshes.append(me)
             name = ob.original.name

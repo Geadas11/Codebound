@@ -810,24 +810,23 @@
   "smooth": 0.62
  },
  "CB_MAT_FLOOR_PAINT_BLUE_001": {
-  "albedo": "tex/neutral_hangar_concrete_floor_Diffuse",
   "alpha": 1.0,
   "color": [
-   0.1267,
-   0.1967,
-   0.3267
+   0.2675,
+   0.2583,
+   0.2408
   ],
   "emit": [
    0.0,
    0.0,
    0.0
   ],
-  "mean": 0.6995,
   "metal": 0.0,
-  "normal": "tex/hangar_concrete_floor_nor_gl",
-  "nstr": 0.5,
-  "smooth": 0.57,
-  "tile": 2.0
+  "size": 32.0,
+  "smooth": 0.34,
+  "tex": "menu_floor",
+  "x0": -26.0,
+  "y0": -40.0
  },
  "CB_MAT_FLOOR_PAINT_GREEN_001": {
   "albedo": "tex/neutral_hangar_concrete_floor_Diffuse",

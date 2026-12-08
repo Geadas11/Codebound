@@ -466,11 +466,65 @@ namespace Codebound.Game
         }
         readonly List<Rig> rigs = new List<Rig>();
 
+        static Texture2D rust;
+
+        /// <summary>Detail map for URP Lit (_DETAIL_MULX2: 0.5 grey leaves the paint alone): dark grime, orange rust blotches and vertical drip streaks.</summary>
+        static Texture2D Rust()
+        {
+            if (rust != null) return rust;
+            const int S = 256;
+            rust = new Texture2D(S, S, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, hideFlags = HideFlags.HideAndDontSave };
+            var px = new Color[S * S];
+            float Fbm(float x, float y, float f, int oct, float seed)
+            {
+                float n = 0, amp = 0.5f;
+                for (int o = 0; o < oct; o++) { n += amp * Mathf.PerlinNoise(x * f + seed + o * 17, y * f + seed * 0.7f + o * 31); amp *= 0.5f; f *= 2; }
+                return n;
+            }
+            for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                {
+                    float blot = Fbm(x, y, 3f / S, 5, 3f), fine = Fbm(x, y, 24f / S, 3, 9f), drip = Mathf.PerlinNoise(x * 0.9f, y * 0.03f + 5f);
+                    float rt = Mathf.Clamp01((blot + (fine - 0.5f) * 0.3f - 0.54f) / 0.12f), rustM = rt * rt * (3f - 2f * rt);        // patches where the paint has gone
+                    float dirt = Mathf.Clamp01((1f - Fbm(x, y, 5f / S, 4, 21f) * 1.7f) + (drip - 0.5f) * 0.5f) * 0.30f + fine * 0.10f;
+                    var c = Color.Lerp(new Color(0.53f, 0.53f, 0.53f), new Color(0.70f, 0.33f, 0.12f), rustM) * (1f - dirt * 0.3f);
+                    px[y * S + x] = new Color(c.r, c.g, c.b, 1);
+                }
+            rust.SetPixels(px); rust.Apply(true);
+            return rust;
+        }
+
+        /// <summary>The arms are brand-new meshes: give their paint a worn, rusty, dirty look (a material copy per source material).</summary>
+        void Weather()
+        {
+            var copies = new Dictionary<Material, Material>();
+            foreach (var tr in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (!tr.name.StartsWith("RobArm_") || !tr.TryGetComponent<Renderer>(out var r)) continue;
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i]; if (m == null || !m.HasProperty("_DetailAlbedoMap")) continue;
+                    if (!copies.TryGetValue(m, out var w))
+                    {
+                        w = new Material(m) { name = m.name + " (worn)" };
+                        w.EnableKeyword("_DETAIL_MULX2");
+                        w.SetTexture("_DetailAlbedoMap", Rust()); w.SetTextureScale("_DetailAlbedoMap", new Vector2(2.2f, 2.2f)); w.SetFloat("_DetailAlbedoMapScale", 1f);
+                        if (w.HasProperty("_Smoothness")) w.SetFloat("_Smoothness", w.GetFloat("_Smoothness") * 0.7f);   // dull where it is dirty
+                        copies[m] = w;
+                    }
+                    mats[i] = w;
+                }
+                r.sharedMaterials = mats;
+            }
+        }
+
         /// <summary>RobArm_&lt;belt&gt;_Turret/Lower/Upper/Wrist/Tote: each arm unloads the dock belt it is named after onto the supply line.</summary>
         void Rigs()
         {
             var front = belts.Find(b => b.name == "Front");
             if (front == null || !kinds.TryGetValue("crate", out var tote)) return;
+            Weather();
             foreach (var tr in root.GetComponentsInChildren<Transform>(true))
             {
                 if (!tr.name.StartsWith("RobArm_") || !tr.name.EndsWith("_Turret")) continue;

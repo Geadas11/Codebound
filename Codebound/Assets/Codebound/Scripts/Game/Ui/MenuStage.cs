@@ -50,7 +50,7 @@ namespace Codebound.Game
         readonly List<(Transform t, Vector3 home, Vector3 axis, float seed, Quaternion homeRot)> shuttles = new List<(Transform, Vector3, Vector3, float, Quaternion)>();
         MenuFactory factory; string cursorStatus; bool cursorOn;
         TextMesh[] codeLines; TextMesh cursor;
-        AmbientMode oldAmbient; Color oldSky, oldEquator, oldGround; bool oldFog; Color oldFogColor; float oldFogDensity; FogMode oldFogMode;
+        AmbientMode oldAmbient; Color oldSky, oldEquator, oldGround; bool oldFog; Color oldFogColor; float oldFogDensity; FogMode oldFogMode; AnisotropicFiltering oldAniso;
 
 
 
@@ -76,6 +76,7 @@ namespace Codebound.Game
             if (worldCam != null) worldCam.cullingMask = worldMask;
             RenderSettings.ambientMode = oldAmbient; RenderSettings.ambientSkyColor = oldSky; RenderSettings.ambientEquatorColor = oldEquator; RenderSettings.ambientGroundColor = oldGround;
             RenderSettings.fog = oldFog; RenderSettings.fogColor = oldFogColor; RenderSettings.fogDensity = oldFogDensity; RenderSettings.fogMode = oldFogMode;
+            QualitySettings.anisotropicFiltering = oldAniso;
         }
 
         static Transform Find(Transform root, string name)
@@ -194,7 +195,7 @@ namespace Codebound.Game
             if (e.TryGetValue("tex", out var tex) && Resources.Load<Texture2D>("MenuStage/" + (string)tex) is Texture2D t)
             {   // weathering baked in Blender (bake_floor): the box UVs are metres, so scale and offset map the baked square
                 float size = (float)(double)e["size"];
-                t.wrapMode = TextureWrapMode.Clamp;
+                t.wrapMode = TextureWrapMode.Repeat;   // outside the baked square the weathering tiles: Clamp left a visible darker rectangle
                 m.SetTexture("_BaseMap", t); m.SetColor("_BaseColor", Color.white);
                 m.SetTextureScale("_BaseMap", new Vector2(1 / size, 1 / size));
                 m.SetTextureOffset("_BaseMap", new Vector2(-(float)(double)e["x0"] / size, -(float)(double)e["y0"] / size));
@@ -219,7 +220,7 @@ namespace Codebound.Game
                         if (Look.TryGetValue(key, out var lk))
                         {
                             m.SetColor("_BaseColor", lk.color); m.SetFloat("_Metallic", lk.metal); m.SetFloat("_Smoothness", lk.smooth);
-                            if (lk.emit.maxColorComponent > 0) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", lk.emit); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; }
+                            if (lk.emit.maxColorComponent > 0) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", lk.emit * 2f); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; }
                         }
                         else if (key == "FireBrick") { m.SetColor("_BaseColor", new Color(0.3f, 0.12f, 0.07f)); m.SetFloat("_Metallic", 0); m.SetFloat("_Smoothness", 0.2f); }
                         else if (Exported().TryGetValue(key, out var ex)) lk = Apply(m, ex);   // the factory's own materials (menu_materials.json)
@@ -265,7 +266,7 @@ namespace Codebound.Game
             var sun = new GameObject("Menu Key").AddComponent<Light>();
             sun.transform.SetParent(transform, false);
             sun.type = LightType.Directional; sun.color = Night.Key; sun.intensity = 0.35f;
-            sun.transform.rotation = Quaternion.Euler(58, 150, 0); sun.cullingMask = 1 << Layer; sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(58, 150, 0); sun.cullingMask = 1 << Layer; sun.shadows = LightShadows.None;   // its shadow map ended in a visible line across the floor and cost ~a third of the frame; the lamp spots cast the scenery shadows
             sun.gameObject.layer = Layer;
             oldAmbient = RenderSettings.ambientMode; oldSky = RenderSettings.ambientSkyColor; oldEquator = RenderSettings.ambientEquatorColor; oldGround = RenderSettings.ambientGroundColor;
             oldFog = RenderSettings.fog; oldFogColor = RenderSettings.fogColor; oldFogDensity = RenderSettings.fogDensity; oldFogMode = RenderSettings.fogMode;
@@ -276,6 +277,8 @@ namespace Codebound.Game
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Exponential;
             RenderSettings.fogColor = Night.Fog; RenderSettings.fogDensity = 0.016f;   // fog tinted from the shadow value
             Shafts();
+            // anisotropic filtering keeps the tiled floor and gratings from shimmering; MSAA was tried and cost too much (1.3M tris), FXAA stays
+            oldAniso = QualitySettings.anisotropicFiltering; QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
         }
 
         /// <summary>Soft additive cones under the spot lights: the haze a volumetric renderer would show.</summary>
@@ -296,7 +299,7 @@ namespace Codebound.Game
                 go.transform.SetParent(transform, false);
                 go.transform.position = l.transform.position;
                 go.transform.rotation = Quaternion.LookRotation(dir);
-                go.AddComponent<MeshFilter>().sharedMesh = Cone(window ? 0.6f : 0.35f, r1, len);
+                go.AddComponent<MeshFilter>().sharedMesh = Cone(window ? 0.9f : 0.8f, r1, len);
                 var m = new Material(shader);
                 m.SetColor("_Color", l.color);
                 m.SetFloat("_Intensity", window ? 0.035f : 0.07f);   // night: faint moonlight haze, the lamp cones carry the scene
@@ -437,7 +440,7 @@ namespace Codebound.Game
             var vol = vgo.AddComponent<Volume>();
             vol.isGlobal = true; vol.priority = 10;
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
-            var bloom = profile.Add<Bloom>(true); bloom.threshold.Override(1.2f); bloom.intensity.Override(0.35f); bloom.scatter.Override(0.7f);   // craft-game-floors, moody sci-fi: glow on accents only
+            var bloom = profile.Add<Bloom>(true); bloom.threshold.Override(0.8f); bloom.intensity.Override(2.2f); bloom.scatter.Override(0.9f);   // wide soft halo round every light: thin emissive slits read as lamps, not as lines
             var tone = profile.Add<Tonemapping>(true); tone.mode.Override(TonemappingMode.ACES);
             var ca = profile.Add<ColorAdjustments>(true); ca.postExposure.Override(0.75f); ca.contrast.Override(12f); ca.saturation.Override(-5f);
             var vig = profile.Add<Vignette>(true); vig.intensity.Override(0.3f); vig.smoothness.Override(0.5f);
