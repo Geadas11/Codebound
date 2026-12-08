@@ -195,12 +195,12 @@ namespace Codebound.Game
             return new (string, string, bool, Action, int)[]
             {
                 (Loc.T("title.continue", "Continue"), last != null ? last.Name + " · " + Ui.Ago(last.LastPlayed) : Loc.T("ui.noWorlds", "No saved world yet"), last != null, () => TitleMenu.Play(Nav, last), 0),
-                (Loc.T("ui.singleplayer", "Singleplayer"), Loc.T("ui.singleHint", "New world or load one"), true, () => Nav.Push(new SingleplayerScreen()), 0),
-                (Loc.T("ui.multiplayer", "Multiplayer"), Loc.T("ui.multiHint", "Host a world or join a game"), true, () => Nav.Push(new MultiplayerScreen()), Online.Invites.Count),
-                (Loc.T("ui.worlds", "Maps / Saves"), Loc.T("ui.worldsHint", "{0} world(s) · rename, copy, delete", worlds?.Count ?? 0), true, () => Nav.Push(new WorldsScreen()), 0),
-                (Loc.T("ui.options", "Options"), Loc.T("ui.optionsHint", "Graphics, audio, controls, accessibility"), true, () => Nav.Push(new OptionsScreen(false)), 0),
+                (Loc.T("ui.newGame", "New Game"), Loc.T("ui.newWorldHint", "Choose a name and a seed, see the map before you start."), true, () => Nav.Push(new NewWorldScreen(false)), 0),
+                (Loc.T("ui.loadGame", "Load Game"), Loc.T("ui.worldsHint", "{0} world(s) · rename, copy, delete", worlds?.Count ?? 0), true, () => Nav.Push(new WorldsScreen()), 0),
+                (Loc.T("ui.multiplayer", "Multiplayer"), Loc.T("ui.multiHint", "Host a world or join a game"), true, () => Nav.Push(new MultiplayerScreen()), Online.FriendRequests + Online.Invites.Count),   // its screen holds the online account
+                (Loc.T("ui.settings", "Settings"), Loc.T("ui.optionsHint", "Graphics, audio, controls, accessibility"), true, () => Nav.Push(new OptionsScreen(false)), 0),
                 (Loc.T("ui.credits", "Credits"), Loc.T("ui.creditsHint", "Who made what"), true, () => Nav.Push(new CreditsScreen()), 0),
-                (Loc.T("ui.quit", "Quit"), "", true, () => Nav.Ask(Loc.T("ui.quitQ", "Quit Codebound?"), null, Loc.T("menu.quit", "Quit game"), Application.Quit), 0),
+                (Loc.T("menu.quit", "Quit game"), "", true, () => Nav.Ask(Loc.T("ui.quitQ", "Quit Codebound?"), null, Loc.T("menu.quit", "Quit game"), Application.Quit), 0),
             };
         }
 
@@ -231,11 +231,10 @@ namespace Codebound.Game
 
         static readonly MainMenuArt.Icon[] Icons =
         {
-            MainMenuArt.Icon.Play, MainMenuArt.Icon.Person, MainMenuArt.Icon.People, MainMenuArt.Icon.Map,
+            MainMenuArt.Icon.Play, MainMenuArt.Icon.Plus, MainMenuArt.Icon.Map, MainMenuArt.Icon.People,
             MainMenuArt.Icon.Gear, MainMenuArt.Icon.Scroll, MainMenuArt.Icon.Power,
         };
         readonly float[] hot = new float[7];
-        float cardHover, linkA, linkB;
         bool keyboard;   // the highlighted entry follows the keyboard / gamepad until the mouse moves
 
         public override void Draw(Rect r)
@@ -298,61 +297,11 @@ namespace Codebound.Game
             MainMenuArt.Vent(new Rect(x + 6, r.yMax - 64, 120, 12));
             MainMenuArt.Text(new Rect(x + 8, r.yMax - 44, panelW - 60, 22), FrontEnd.Version, MainMenuArt.Styles.Small, UiTheme.Dim);
 
-            // right side: profile and the last session (real data)
-            float sideW = Mathf.Min(440, r.width * 0.25f), sx = r.xMax - sideW - 36 - shift;
-            ProfileTag(new Rect(sx, r.y - 2, sideW, 112));
-            var last = Latest;
-            if (last != null && r.width >= 1200) LastWorld(new Rect(sx, r.yMax - 230, sideW, 172), last, () => Activate(0, items[0].go));
             var hs = MainMenuArt.Styles.Small; var al = hs.alignment; hs.alignment = TextAnchor.MiddleRight;
             MainMenuArt.Text(new Rect(r.xMax - 760, r.yMax - 40, 720, 30), Loc.T("ui.navHelp", "↑ ↓ choose · Enter confirm · Esc back"), hs, UiTheme.Dim);
             hs.alignment = al;
             GUI.enabled = wasEnabled;
             GUI.color = old;
-        }
-
-        /// <summary>Profile hanging from the top edge: avatar, name, online state and the two profile actions.</summary>
-        void ProfileTag(Rect r)
-        {
-            var p = FrontEnd.Player;
-            MainMenuArt.Plate(r);
-            if (p != null) Avatars.Draw(new Rect(r.x + 34, r.y + 22, 58, 58), p.Avatar, true);
-            MainMenuArt.Text(new Rect(r.x + 108, r.y + 18, r.width - 120, 30), p?.Name ?? "—", MainMenuArt.Styles.Title, UiTheme.Text);
-            bool on = Online.OnlineNow;
-            MainMenuArt.Node(new Vector2(r.x + 113, r.y + 58), on, on ? 0.6f : 0);
-            MainMenuArt.Text(new Rect(r.x + 126, r.y + 48, r.width - 140, 20), Online.StatusLine(), MainMenuArt.Styles.Small, UiTheme.Muted);
-            if (MainMenuArt.Link(new Rect(r.x + 108, r.y + 76, 140, 24), Loc.T("ui.switchProfile", "Switch profile").ToUpperInvariant(), ref linkA)) Activate(99, () => Nav.Push(new ProfilesScreen(false)));
-            if (MainMenuArt.Link(new Rect(r.x + 260, r.y + 76, 170, 24), Loc.T("ui.onlineAccount", "Online account").ToUpperInvariant(), ref linkB)) AccountMenu.Open();
-            int pending = Online.FriendRequests + Online.Invites.Count;
-            if (pending > 0) Ui.Badge(new Rect(r.xMax - 46, r.y + 20, 30, 22), pending.ToString());
-        }
-
-        /// <summary>The world "Continue" opens, with its real map, on an asymmetric plate. Clicking it continues.</summary>
-        void LastWorld(Rect r, WorldInfo w, Action go)
-        {
-            var e = Event.current;
-            bool inside = r.Contains(e.mousePosition) && GUI.enabled;
-            cardHover = Mathf.MoveTowards(cardHover, inside ? 1 : 0, Ui.Dt * 7f);
-            MainMenuArt.Plate(r);
-            float th = r.height - 44;
-            var pr = new Rect(r.x + 26, r.y + 24, th, th);
-            Ui.Fill(new Rect(pr.x - 2, pr.y - 2, pr.width + 4, pr.height + 4), Color.Lerp(UiTheme.Hex(0x3A434E), UiTheme.Accent, cardHover));
-            var tex = FrontEnd.Preview(w);
-            if (tex != null) GUI.DrawTexture(pr, tex); else Ui.Spinner(pr);
-            MainMenuArt.Hazard(new Rect(pr.x, pr.yMax + 6, pr.width, 5));
-            float tx = pr.xMax + 18, tw = r.xMax - tx - 14;
-            MainMenuArt.Text(new Rect(tx, r.y + 18, tw, 18), Loc.T("ui.lastSession", "Last session").ToUpperInvariant(), MainMenuArt.Styles.Caption, UiTheme.Accent);
-            MainMenuArt.Text(new Rect(tx, r.y + 38, tw, 30), w.Name, MainMenuArt.Styles.Title, UiTheme.Text);
-            MainMenuArt.Text(new Rect(tx, r.y + 70, tw, 18), Loc.T("ui.seed", "Seed") + "  " + w.Seed + "   ·   " + FrontEnd.BiomeName(w.Biome), MainMenuArt.Styles.Hint, UiTheme.Muted);
-            MainMenuArt.Text(new Rect(tx, r.y + 88, tw, 18), Ui.Duration(w.PlaySeconds) + "   ·   " + Ui.Ago(w.LastPlayed), MainMenuArt.Styles.Hint, UiTheme.Muted);
-            var cc = Color.Lerp(UiTheme.Text, UiTheme.AccentHi, cardHover);
-            if (e.type == EventType.Repaint)
-            {
-                var old = GUI.color; GUI.color = cc * old;
-                GUI.DrawTexture(new Rect(tx + 4 * cardHover, r.yMax - 46, 20, 20), MainMenuArt.IconTex(MainMenuArt.Icon.Play));
-                GUI.color = old;
-            }
-            MainMenuArt.Text(new Rect(tx + 30 + 4 * cardHover, r.yMax - 50, tw - 30, 28), Loc.T("title.continue", "Continue").ToUpperInvariant(), MainMenuArt.Styles.Title, cc);
-            if (e.type == EventType.MouseUp && e.button == 0 && inside) { e.Use(); Ui.Confirm(); go(); }
         }
 
         /// <summary>The previous themed layout, used only if the menu art cannot be loaded.</summary>
@@ -382,69 +331,10 @@ namespace Codebound.Game
                 if (it.badge > 0) Ui.Badge(new Rect(row.xMax - 44, row.y + 17, 30, 22), it.badge.ToString());
             }
 
-            ProfileCard(new Rect(r.xMax - Mathf.Min(420, r.width * 0.32f) - 40, r.y + 40, Mathf.Min(420, r.width * 0.32f), 150));
             GUI.Label(new Rect(x, r.yMax - 82, 600, 22), FrontEnd.Version, UiTheme.Small);
             GUI.Label(new Rect(r.xMax - 640, r.yMax - 82, 600, 22), Loc.T("ui.navHelp", "↑ ↓ choose · Enter confirm · Esc back"), new GUIStyle(UiTheme.Small) { alignment = TextAnchor.UpperRight });
         }
 
-        void ProfileCard(Rect r)
-        {
-            var p = FrontEnd.Player;
-            GUI.Box(r, GUIContent.none, UiTheme.Panel);
-            if (p != null) Avatars.Draw(new Rect(r.x + 16, r.y + 16, 64, 64), p.Avatar, true);
-            GUI.Label(new Rect(r.x + 96, r.y + 14, r.width - 110, 30), p?.Name ?? "—", UiTheme.H1);
-            GUI.Label(new Rect(r.x + 97, r.y + 46, r.width - 110, 20), Loc.T("ui.localProfile", "Local profile").ToUpperInvariant(), UiTheme.Caption);
-            var status = Online.StatusLine();
-            GUI.Label(new Rect(r.x + 97, r.y + 64, r.width - 110, 20), status, new GUIStyle(UiTheme.Small) { normal = { textColor = Online.OnlineNow ? UiTheme.Good : UiTheme.Muted } });
-            float bw = (r.width - 44) / 2;
-            if (Ui.Button(new Rect(r.x + 16, r.yMax - 50, bw, 36), Loc.T("ui.switchProfile", "Switch profile"))) Nav.Push(new ProfilesScreen(false));
-            int pending = Online.FriendRequests + Online.Invites.Count;
-            if (Ui.Button(new Rect(r.x + 28 + bw, r.yMax - 50, bw, 36), Loc.T("ui.onlineAccount", "Online account"))) AccountMenu.Open();
-            if (pending > 0) Ui.Badge(new Rect(r.xMax - 40, r.yMax - 60, 30, 22), pending.ToString());
-        }
-    }
-
-    // ===================================================================== singleplayer hub
-    public sealed class SingleplayerScreen : UiScreen
-    {
-        public override string Title => Loc.T("ui.singleplayer", "Singleplayer");
-        List<WorldInfo> recent;
-        public override void OnShow() => recent = WorldStore.Filter(WorldStore.List(GameBootstrap.SavesDir), "", WorldStore.Sort.Recent);
-
-        public override void Draw(Rect r)
-        {
-            MenuBackdrop.Draw(r);
-            MenuBackdrop.Dim(r, 0.45f);
-            var c = UiNav.Frame(this, r);
-            float cw = Mathf.Min(c.width, 980), x = c.x, half = (cw - 20) / 2;
-            if (Card(new Rect(x, c.y, half, 150), Loc.T("ui.newWorld", "New world"), Loc.T("ui.newWorldHint", "Choose a name and a seed, see the map before you start."))) Nav.Push(new NewWorldScreen(false));
-            if (Card(new Rect(x + half + 20, c.y, half, 150), Loc.T("ui.loadWorld", "Load world"), Loc.T("ui.loadWorldHint", "All your worlds, with previews, search and sorting."))) Nav.Push(new WorldsScreen());
-            GUI.Label(new Rect(x, c.y + 176, cw, 26), Loc.T("ui.recent", "Recent").ToUpperInvariant(), UiTheme.H2);
-            float y = c.y + 210;
-            int n = 0;
-            foreach (var w in recent)
-            {
-                if (!w.Loadable || n++ >= 4) continue;
-                var row = new Rect(x, y, cw, 64);
-                if (Ui.Button(row, "", UiTheme.Row)) TitleMenu.Play(Nav, w);
-                var tex = FrontEnd.Preview(w);
-                if (tex != null) GUI.DrawTexture(new Rect(row.x + 10, row.y + 6, 52, 52), tex);
-                GUI.Label(new Rect(row.x + 76, row.y + 8, cw - 300, 26), w.Name, new GUIStyle(UiTheme.H2) { normal = { textColor = UiTheme.Text } });
-                GUI.Label(new Rect(row.x + 76, row.y + 34, cw - 300, 22), Loc.T("ui.worldLine", "Seed {0} · {1} · {2}", w.Seed, FrontEnd.BiomeName(w.Biome), Ui.Duration(w.PlaySeconds)), UiTheme.Small);
-                GUI.Label(new Rect(row.xMax - 220, row.y + 20, 200, 24), Ui.Ago(w.LastPlayed), new GUIStyle(UiTheme.Small) { alignment = TextAnchor.MiddleRight });
-                y += 70;
-            }
-            if (n == 0) GUI.Label(new Rect(x, y, cw, 26), Loc.T("ui.noWorlds", "No saved world yet"), UiTheme.Muted_);
-        }
-
-        static bool Card(Rect r, string title, string hint)
-        {
-            bool hit = Ui.Button(r, "", UiTheme.MenuItem);
-            Ui.Fill(new Rect(r.x + 22, r.y + 26, 40, 3), UiTheme.Accent);
-            GUI.Label(new Rect(r.x + 22, r.y + 36, r.width - 44, 40), title, UiTheme.H1);
-            GUI.Label(new Rect(r.x + 22, r.y + 80, r.width - 44, 50), hint, UiTheme.Muted_);
-            return hit;
-        }
     }
 
     // ===================================================================== worlds

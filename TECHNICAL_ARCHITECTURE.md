@@ -195,3 +195,18 @@ O projeto usa Enter Play Mode sem domain reload: qualquer estado estático tem d
 - `CloudSaves`: `Decide(localSha, ligação, versãoCloud, shaCloud)` → atualizado / só local / só cloud / local mais recente / cloud mais recente / conflito; `cloud-links.json` guarda a última versão acordada por slot. Descarregar copia primeiro o local para `saves/backups`, escreve via ficheiro `.part` e confirma o SHA-256 antes de tocar no disco.
 - Multijogador: com o mundo listado (`Online.HostedSession`), o `hello` do convidado tem de trazer um bilhete; o anfitrião confirma-o no serviço (`/sessions/{id}/tickets/verify`) sem bloquear o frame e usa o nome e o id da conta (`Peer.PublicId`). Sem listagem, tudo funciona como antes (LAN/IP, nome livre).
 - `OnlineDriver` (persistente): estatísticas por frame/eventos, presença e notificações a cada 60 s, envio da fila a cada 10 min, heartbeat do jogo listado a cada 30 s, reconexão do serviço com backoff e do convidado com novo bilhete.
+
+## Menu principal (`Game/Ui/`, `Resources/MenuStage/`)
+- **UI:** IMGUI com escala própria (`UiGui.S`: 1080p = 1×). A `UiNav` é uma pilha de ecrãs (`Run`/`Busy`/`Ask`/`Tell`). O `TitleMenu` desenha a pilha recortada ao retângulo do vidro do terminal (`MenuStage.ScreenRect()`).
+- **Cena 3D:**
+  - o `MenuStage` instancia `menu_factory.fbx` 2000 m abaixo do mundo 2D, na camada 31;
+  - câmara própria com `SetRenderer(1)` (`MenuRenderer3D`, Forward+), luzes e nevoeiro restaurados ao fechar;
+  - materiais trocados por nome (tabela `Look`);
+  - a viagem da câmara é um arco com easing cúbico de 1,6 s.
+- **`MenuFactory`:**
+  - **Sem acesso à simulação.** Apenas transformações e materiais da cena do menu.
+  - **Correias:** listas de itens ordenadas pela distância; o item da frente anda livre e os outros mantêm o espaço. As transferências entre correias passam por um troço de ligação.
+  - **Braços:** a IK põe o pulso no alvo e mantém a pinça vertical. Fases: `Wait` → `Brake` → `Reach` → `Descend` → `Grip` → `Lift` → `Carry` → `Lower` → `Release` → `Rise` → `Return`.
+  - **Máquinas:** uma máquina é alimentada por eventos (caixa recebida, chapa na fornalha) ou corre de forma autónoma com intervalos aleatórios.
+  - **Vibração:** impulsos que decaem, somados a um zumbido de fundo.
+  - Tudo em `Time.unscaledTime`; "reduzir movimento" pára e repõe as posições.

@@ -164,3 +164,9 @@ Legenda: ✅ feito e verificado · 🟡 feito, verificação parcial · ⬜ pend
 - ✅ Cliente do jogo (`Core/Online`): tokens com renovação, modo offline, fila de estatísticas, decisões dos saves sem nunca apagar o local — 9 testes Unity + 6 testes contra o serviço real
 - ✅ Interface (painel de conta, ecrã inicial, menu Esc, painel N) e multijogador (bilhetes verificados pelo anfitrião, banir, reconexão) — 178 textos × 10 línguas; 223/223 Unity, build + self-test PASS
 - ⏳ Produção: escolher VPS e fornecedor SMTP, publicar o serviço com TLS e definir o URL na build (ver `ONLINE_PLAN.md` §4)
+
+## Menu principal (missões de 2026-11-25) — ver `UI_PLAN.md`
+- ✅ Sistema de UI (navegação, tema, campos) e ecrãs Singleplayer, Multiplayer, Mapas/Saves, Opções, Créditos e Sair, todos ligados às ações reais
+- ✅ Cena de fábrica 3D feita no Blender, renderer 3D extra no URP 2D, câmara cinematográfica até ao terminal, ecrãs desenhados no vidro do terminal; HUD de jogo escondido no título
+- ✅ Auditoria de UX (L1/L2/L3) e correções
+- ✅ Vida industrial: correias com itens reais e transferências, braços que pegam, transportam e pousam, máquinas com ciclos, pistões, lâmpadas de estado, vibração local e partículas — 227/227 testes, verificado a 1080p/1440p/4K

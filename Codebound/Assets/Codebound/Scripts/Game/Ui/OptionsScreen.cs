@@ -288,6 +288,16 @@ namespace Codebound.Game
         // ------------------------------------------------------------------ network
         void Network()
         {
+            if (!inGame)
+            {   // profiles and the online account (the main menu shows no profile card)
+                Ui.Section(Loc.T("ui.profiles", "Profiles"));
+                GUILayout.Label((FrontEnd.Player?.Name ?? "—") + "   ·   " + Online.StatusLine(), UiTheme.Small);
+                GUILayout.BeginHorizontal();
+                if (Ui.Button(Loc.T("ui.switchProfile", "Switch profile"), null, true, GUILayout.Width(220), GUILayout.Height(38))) Nav.Push(new ProfilesScreen(false));
+                if (Ui.Button(Loc.T("ui.onlineAccount", "Online account"), UiTheme.Ghost, true, GUILayout.Width(220), GUILayout.Height(38))) AccountMenu.Open();
+                GUILayout.FlexibleSpace();
+                GUILayout.EndHorizontal();
+            }
             Ui.Section(Loc.T("opt.hosting", "Hosting"));
             portText ??= Settings.NetPort.ToString();
             GUILayout.BeginHorizontal();

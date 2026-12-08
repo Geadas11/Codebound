@@ -345,3 +345,14 @@
 - Bugs apanhados pelos testes: `Refresh()` guardava uma tarefa já terminada quando o transporte respondia de forma síncrona (o `finally` corria antes da atribuição) — a sessão revogada nunca terminava; um 429 durante a renovação terminaria a sessão (agora só 400/401). No Play Mode: as opções de perfil apareciam sem caixa de seleção.
 - Nota para testes por `script eval`: não bloquear (`GetResult`) métodos `async` do jogo — retomam no thread principal e o Editor bloqueia; os métodos de `OnlineClient` podem ser bloqueados (usam `ConfigureAwait(false)`).
 - Resultado: serviço 34/34, Unity 223/223, build + self-test PASS; Play Mode contra o serviço local.
+
+## Sessão 8 (2026-11-25): menu principal
+- Redesign do menu principal em várias missões: protótipo, correção da direção artística, fábrica 3D com navegação pelo terminal, auditoria de UX e vida industrial. Pormenores e decisões em `UI_PLAN.md` §7–11.
+- Cena feita no Blender por MCP (`Tools/art/menu_stage.py`) e exportada para FBX; peças que se animam exportadas à parte (`Roller_*`, `PistonRod_*`, `Status_*`, `Sway_*`, `Grp_*`).
+- `MenuFactory`: itens em pool, correias que travam para a recolha, braços com IK analítica de 2 ossos e máquina de estados, máquinas com ciclos desencontrados.
+- Bugs apanhados no Play Mode:
+  - o caminho dos braços somava a altura da base duas vezes (alvo a y≈−3998, braços enterrados no chão);
+  - lâmpadas de estado brancas (albedo branco com emissão a saturar → base escura);
+  - `GUIStyle.Draw` chamado fora do Repaint em `MainMenuArt.Sliced` enchia a consola de erros.
+- A câmara do menu subiu 0,6 m e rodou 7° para a linha: antes, os braços ficavam escondidos atrás do painel e do terminal.
+- Resultado: 227/227 testes, sem erros na consola, `Tick` ≈0,05 ms/frame, vídeo de verificação em `Codebound/Recordings/` (fora do git).

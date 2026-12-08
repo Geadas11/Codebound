@@ -319,3 +319,208 @@ Apenas visual. A simulação do jogo, o HUD e os ecrãs de jogo não foram tocad
 - **"Reduzir movimento"** pára tudo.
 - **Medições:** `Tick` custa ≈0,05 ms por frame; 227 testes passam; viagem ao terminal e regresso verificadas.
 - **Gravação:** `Codebound/Recordings/menu_factory_life.mp4` (ignorado no git).
+
+## 12. Menu principal: turno da noite e entradas finais (2026-11-25)
+- **Ponto de partida:** o pedido de redesenho completo já estava quase todo feito (§7–11): painel à esquerda, logótipo, botões com hover e seleção, fábrica 3D viva, navegação ligada a sistemas reais. Só se mudou o que faltava.
+- **Entradas:** Continuar · Novo jogo (`NewWorldScreen`) · Carregar jogo (`WorldsScreen`) · Multiplayer · Definições (`OptionsScreen`) · Créditos · Sair do jogo (confirmação). O hub "Singleplayer" (`SingleplayerScreen`) foi removido: as suas duas ações passaram a entradas diretas. Novo ícone `Icon.Plus`. Chaves novas: `ui.newGame`, `ui.loadGame`, `ui.settings` (10 línguas, `tables_ui.py`).
+- **Fábrica em turno da noite** (`MenuStage.cs`): exposição 1,05 → 0,5; ambiente e névoa frios e escuros; janelas com céu noturno; feixes das janelas em luar fraco; luz-chave fria a 0,1. As lâmpadas laranja, as fornalhas, os pirilampos e o terminal ficam com a intensidade de antes, por isso ganham peso. A interface é IMGUI desenhada por cima e não é afetada.
+- **Vídeo de recurso** (`menu_loop.mp4`, sem o palco 3D): o mesmo tratamento, com uma camada escura de 45% sobre o vídeo.
+- **Logótipo:** "BOUND" respira devagar como um indicador; fica parado com "reduzir movimento".
+- **Verificação:**
+  - Play Mode, com capturas `Screenshots/night_1080.png`, `night_2560.png`, `night_3840.png`, `night_newgame.png` e `night_load.png`.
+  - Cada entrada foi ativada pelo código do menu:
+    - Novo jogo, Carregar jogo, Multiplayer, Definições e Créditos abrem no terminal e regressam à vista geral;
+    - Sair pede confirmação;
+    - Continuar carregou "vale-do-ferro" com o jogo a correr.
+  - 227/227 testes EditMode.
+- **Não feito:**
+  - sons novos (a interface já usa `Ui.Click` e `Ui.Confirm`);
+  - indicadores de estado extra (o terminal já mostra os contadores reais da linha, e o perfil mostra o estado online);
+  - a fábrica do Blender da T17 (`Codebound_Environment.blend`) ainda não está no Unity; isso depende da exportação T12.
+
+## 13. A fábrica do Blender (T17) passa a ser o palco do menu (2026-11-25)
+- **Pedido:** substituir a fábrica antiga do menu pela fábrica realista do Blender (`C:\Users\carlos\Codebound_3D\Codebound_Environment.blend`), como cena 3D real e interativa.
+- **Exportação:** `Tools/art/menu_stage_t17.py`, a correr no Blender com esse ficheiro aberto: `export_stage()`.
+  - Trabalha numa cena temporária, que é apagada no fim; o ambiente não é alterado nem gravado.
+  - Exporta só o que está a menos de 72 m da câmara e à frente dela: 600 mil triângulos, juntos por material em cerca de 62 malhas, com UVs de caixa em espaço do mundo.
+  - Escreve `Resources/MenuStage/menu_factory.fbx`, que substitui a fábrica antiga (está no git em `312202a`), e `menu_materials.json`.
+  - O `menu_materials.json` guarda a cor de base, o metal, a suavidade, a emissão e o alfa de cada `CB_MAT_*`. As cores procedimentais são a média das cores a montante do grupo de desgaste.
+  - Mantém o contrato do palco:
+    - `Mark_Cam_Overview` e `_Look` (enquadramento: o posto de trabalho à direita, as fornalhas e a ponte rolante ao fundo);
+    - `Mark_Screen_*` (o ecrã do posto T16 é o vidro do terminal);
+    - `Mark_Belt_Front/Incline/High` na linha de abastecimento;
+    - as 26 lâmpadas de teto mais próximas como `LampLight_*`;
+    - pirilampos `*BeaconL` e brasas das fornalhas `Smelter*Fire`;
+    - `Trolley` (a ponte rolante) com `Mark_Crane_A/B`;
+    - `Shuttle_*` (os AGV);
+    - `Proto_Item_*`.
+- **Unity:**
+  - `MenuStage`:
+    - lê `menu_materials.json` para os materiais que não estão em `Look` (o vidro e as redes ficam transparentes);
+    - a câmara usa a pose exata do marcador, com 46° de campo de visão;
+    - saiu o foco do emblema antigo;
+    - os AGV andam no seu corredor, com pausas nas pontas.
+  - `MenuFactory`:
+    - correias que se tocam passam os itens umas às outras;
+    - numa linha sem braços, o terminal conta o que as correias entregam.
+- **Verificado em Play Mode:**
+  - vista geral com o menu (`Codebound/Screenshots/t17_menu_1080.png`);
+  - viagem ao terminal do posto e regresso;
+  - sem erros na consola;
+  - cerca de 32 fps no Editor, com a janela de jogo a 3840×2160.
+- **Limitações:**
+  - O desgaste do Blender não passa como textura: no Unity fica a cor média de cada material mais a textura de sujidade do palco. As riscas de perigo ficam com uma cor média.
+  - A correia animada fica em grande parte atrás do painel.
+  - Os braços robóticos desta fábrica estão parados.
+  - O desempenho tem de ser medido numa build.
+- **Revisão (o mesmo dia):**
+  - **Novo enquadramento** sobre a célula das docas: `Mark_Cam_Overview` (0, −13, 3) → (−7, −28, 1). Ao centro ficam os braços 005/006 e a correia de abastecimento; atrás, as docas, o empilhador e as paletes.
+  - **Posto de trabalho:** a cópia do menu fica em (−4,6, −18,2), rodada 145° e virada para a câmara (`WS_AT`). O ambiente original não mudou.
+  - **Braços (`RobArm_<correia>_*`):** exportados com as articulações e os pivôs do Blender. No `MenuFactory` (`Rigs`/`RunRig`/`Pose`) cada braço:
+    - usa cinemática inversa de 2 ossos (torre, ombro, cotovelo e pulso);
+    - espera por uma caixa no fim da sua correia de doca (`DockA`/`DockB`), pega nela, roda, pousa-a na correia de abastecimento (`Front`) e volta.
+    - O braço 006, modelado sem caixa, leva uma cópia da caixa das correias.
+  - **Empilhador:** é agora um `Shuttle_Fork` e anda 3 m para a frente e para trás.
+  - **Viagem até ao terminal sem zigue-zague:**
+    - a posição e a orientação seguem a mesma curva suavizada (com interpolação esférica da rotação);
+    - o "respirar" da câmara desvanece com essa curva, em vez de desligar de repente no primeiro fotograma.
+    - Medido: no máximo 2° de mudança de direção entre amostras, sem inversões.
+
+## 14. Passagem de qualidade com a skill `craft-game-floors` (2026-11-25)
+Referências lidas: `art-direction.md`, `scene-lighting.md`, `visual-scorecard.md` e a skill `urp-postprocessing`.
+
+**Bíblia de arte** (das escolhas do pedido do menu):
+- **Estilo:** industrial realista em turno da noite: grafite e aço sob luz fria e baixa, cortados por sinais laranja de segurança.
+- **Paleta:**
+  - sombra `#1C2026`
+  - estrutura `#2A2E35`
+  - metal `#6E7680`
+  - luz-chave `#BFD2E6`
+  - LED `#D4E2F4`
+  - acento `#F07A1E`
+  - acento secundário `#E8B21E`
+- **Ambiente:** projetores LED frios e luar pelas claraboias; o laranja vem só das fornalhas, dos pirilampos, dos avisos dos robôs e do terminal; as sombras são azuis, nunca pretas.
+
+Está no código como `MenuStage.Night`, a fonte única das cores da luz do palco.
+
+**Grelha antes** (`t17b_a.png`):
+```
+palette discipline: 2/5 — tudo em castanho-laranja; cores médias dos materiais
+style uniformity:   2/5 — interface cuidada contra blocos lisos sem textura
+lighting depth:     2/5 — lâmpadas, névoa e bloom laranja; sem separação quente/frio
+silhouette:         2/5 — braços escuros perdidos na parede escura
+UI intentionality:  4/5 — painel e placas seguem a identidade
+feedback:           3/5 — hover, seleção e viagem visíveis
+```
+
+**Correções** (variante "moody sci-fi" de `scene-lighting.md`):
+- Projetores do teto: LED frio `#D4E2F4` com intensidade 30 (antes laranja, 42); cones de névoa mais fracos.
+- Luz-chave fria `#BFD2E6` a 0,35.
+- Ambiente em gradiente (céu azul-noite, equador grafite, chão escuro quente).
+- Névoa com o tom da sombra.
+- Volume:
+  - bloom 0,35 a partir de 1,2, sem tinta laranja;
+  - contraste +12, saturação −5;
+  - vinheta 0,3;
+  - balanço de brancos −8;
+  - exposição 0,75.
+
+**Verificação:**
+- Pré-verificação do `urp-postprocessing`: HDR ligado no URP e na câmara, `renderPostProcessing` ligado, Volume na máscara, 6 efeitos.
+- 0 materiais `Default-Material`.
+- Consola sem erros.
+- Diferença entre Volume ligado e desligado: 21/20/17 por canal (o Volume tem efeito claro).
+
+**Grelha depois** (`night3_menu_1080.png`):
+```
+palette discipline: 3/5 — grafite e aço frios coerentes com a bíblia; falta o laranja no enquadramento
+style uniformity:   2/5 — as superfícies continuam lisas, sem o desgaste do Blender
+lighting depth:     3/5 — frio legível, sombras azuis vivas; falta o contraponto quente
+silhouette:         3/5 — braços, correias e posto destacam-se do fundo
+UI intentionality:  4/5 — sem alterações
+feedback:           3/5 — sem alterações
+```
+
+**Pendente** (depende do Blender, que fechou a meio da exportação):
+- luzes de aviso laranja nos braços e na doca (`RobotWarn*Fire`, `DockWarnFire`, já no `menu_stage_t17.py`);
+- o desgaste do chão convertido em textura, para subir a uniformidade de estilo para 3.
+
+**Segunda correção** (com o Blender reaberto):
+- **Luzes de aviso laranja:** `RobotWarn0/1Fire` sobre os dois braços e `DockWarnFire` na doca. São luzes `*Fire`, por isso tremeluzem como as brasas e dão o contraponto quente da bíblia.
+- **Chão:** `bake_floor()` no `menu_stage_t17.py` converte com o Cycles o desgaste real do chão do Blender (óleo, fissuras, juntas, sujidade) em `Resources/MenuStage/menu_floor.png`, com 2048 px para 32×32 m.
+  - O `menu_materials.json` liga essa textura ao `CB_MAT_CONCRETE_FLOOR_001`.
+  - O `MenuStage` mapeia-a com as UVs em metros; a textura de sujidade genérica fica só onde não há textura própria.
+- **Verificação:** 0 materiais por defeito, chão com a textura convertida, consola sem erros.
+
+**Grelha final** (`night4_menu_1080.png`):
+```
+palette discipline: 3/5 — grafite e aço frios, laranja só nos avisos e na interface
+style uniformity:   3/5 — o chão tem o desgaste do Blender; máquinas ainda com cor média + sujidade genérica
+lighting depth:     4/5 — frio/quente claro: poças laranja nos braços e na correia contra o azul-noite
+silhouette:         3/5 — braços recortados pela luz de aviso; o fundo das docas ainda se perde
+UI intentionality:  4/5 — sem alterações
+feedback:           3/5 — sem alterações
+```
+
+## 15. Palco do menu atualizado com a fábrica T18–T21 (2026-12-02)
+- **Reexportado** com `Tools/art/menu_stage_t17.py`: 497 mil triângulos, 70 malhas, com o enchimento T18 e os braços e caixas novos da T20.
+  - As caixas paradas nas correias do Blender ficam de fora, porque o jogo move as suas.
+  - O protótipo das caixas que circulam é o novo contentor Euro.
+- **Texturas da Poly Haven** (T19) também no Unity:
+  - `export_textures()` escreve a cor e o normal map de cada material em 1K em `Resources/MenuStage/tex/` (10 ficheiros, 1,5 MB), com o tamanho real e a média de cor no `menu_materials.json`;
+  - o `MenuStage.Apply()` aplica-as (cor própria × textura ÷ média, normal map, repetição em metros);
+  - as normal maps foram importadas como NormalMap.
+  - O chão continua a usar a textura convertida pelo Cycles (`menu_floor.png`), agora com o betão do hangar.
+- **Corrigido no Blender:** o construtor T18 reconstruía todos os materiais e apagava as texturas T19 e as cortinas translúcidas. Agora reaplica a T19 no fim.
+- **Verificado em Play Mode** (`Codebound/Screenshots/t21_menu_1080.png`):
+  - 2 braços ativos e contador da linha a subir;
+  - viagem ao terminal com 2,3° de mudança máxima de direção;
+  - sem erros do jogo na consola.
+- **Não feito:** a animação do Blender (T21) não passa para o jogo, que tem a sua própria; desempenho e testes por medir.
+
+## 16. Novo ângulo e animações do menu refeitas (2026-12-02)
+Skills usadas: `unity-animation` (as máquinas animam conforme o estado: trabalhar, à espera, a pousar) e as referências `game-feel` e `camera-rigs` da `craft-game-floors`. A câmara própria do menu foi mantida, como a skill manda para escolhas existentes; apliquei só as opiniões dela: assentar, balanço em repouso.
+
+- **Ângulo:** vista alta de oeste sobre a célula das docas (`Mark_Cam_Overview` (−17, −34, 8) → (−4, −19, 0)).
+  - Os dois braços, as correias das docas e a linha de abastecimento a subir pela rampa ficam na metade direita; o painel do menu tapa a esquerda.
+  - O posto de trabalho fica ao lado da linha, virado para a câmara (−4,5, −22).
+  - O enquadramento foi escolhido com pré-visualizações no Blender com a mesma lente; a primeira tentativa tinha a câmara na parede sul e foi corrigida.
+- **Braços** (`MenuFactory.RunRig`):
+  - perfil de quinto grau (`Quintic`), em que a posição, a velocidade e a aceleração partem e chegam em repouso;
+  - rotações em arco à volta da torre, com subida suave;
+  - pausas de 0,28 s e 0,22 s para a garra fechar e abrir;
+  - aproximação de 32 cm;
+  - duração das rotações a partir do ângulo (50°/s em média).
+- **AGV:** ciclo de 44 s com o mesmo perfil e rotação de 180° no sítio nas pontas (o empilhador faz marcha-atrás).
+- **Pirilampos de aviso:** um clarão por volta, como um pirilampo rotativo.
+- **Câmara em repouso:** desvio Perlin lento em três eixos, que se desvanece com a viagem.
+- **Tapetes:** a exportação separa a borracha das correias animadas em `BeltSurface_<correia>`, com UVs ao longo do comprimento, e o `MenuFactory` fá-la deslizar. Só 3 das 5 ficaram na região exportada (Front, Incline, High).
+- **Medido em Play Mode** (15,6 s, gravação por fotograma):
+  - garra no máximo a 3,5 m/s, contínua; os dois picos de aceleração coincidem com fotogramas irregulares do Editor causados pelas chamadas de medição;
+  - AGV a 1,57 m/s com aceleração máxima de 0,8 m/s²;
+  - o Editor correu a 24–28 fps com esta cena (cerca de 806 mil triângulos). Por medir numa build.
+- **Capturas:** `Codebound/Screenshots/t23_menu_1080.png`, `t23_seq_*.png`.
+
+## 17. Cinco correções pedidas no menu (2026-12-02)
+1. **Garras:** a garra passou a ter dois dedos como peças separadas (`CB_ROB_ARM_A_*_FINGERL/R` no Blender, `RobArm_*_Fingerl/r` no jogo), com corpo largo para uma caixa de 400 mm.
+   - O `MenuFactory.Jaws()` fecha-os ao pegar (0,28 s) e abre-os ao largar (0,22 s), com o perfil de quinto grau.
+   - Medido: abertura de 0,58 → 0,44 m.
+2. **Cilindro solto:** o motor do eixo 1 que saía da torre foi substituído por um volume dentro da peça fundida.
+3. **Caixas:**
+   - o protótipo das correias tem a origem na base (estava centrado e as caixas andavam meio enterradas, por isso se via a correia por dentro); medido: fundo a 0,000 m do topo da correia;
+   - a caixa das correias passou a ter tampa;
+   - o braço leva a própria caixa da correia, sem esconder uma e mostrar outra; medido: centrada entre os dedos (desvio 0,000 m) e orientada como a correia ao pousar;
+   - as caixas novas nascem dentro da parede da doca (`Mark_Belt_Dock*_A` em y −36,6).
+4. **Veículos:** AGV e empilhadores fora do menu (não são exportados).
+5. **Armários de controlo** dos braços 005/006: rodados 180° (de costas para a correia) e afastados 0,7 m, no Blender (`cabinets()` em `cb_t20_arms_items.py`).
+
+Captura: `Codebound/Screenshots/t24_menu_1080.png`. O `.blend` foi gravado.
+
+### 17.1 Segunda ronda (braços)
+- **Caixas duplicadas:** os dois braços pousavam no mesmo `placeD`. Agora cada um tem o seu ponto, a 1,4 m do outro. A correia de abastecimento para por baixo do pouso, e a doca para enquanto o braço trabalha sobre ela.
+- **Interbloqueio:** só um braço de cada vez entra na zona partilhada (passos 4–8).
+- **Caixa presa à garra:** o pulso roda (`roll`) para alinhar as mandíbulas com a correia; a caixa segue a garra rigidamente. Gira pelo lado curto, aproveitando a simetria de 180°.
+- **Colisões:** a meio do giro, o raio encolhe para 1,5 m, longe do alimentador alto (`CB_CONV_FEEDER_SUPPLY`, 2,34 m) entre as docas.
+- **Medido em 60 s de Play Mode:** 0 sobreposições na correia (distância mínima 2,23 m), caixa 0,0° em relação à garra, rodar do pulso no máximo 3,5°/frame, braços nunca juntos na zona partilhada.
+
+Captura: `Screenshots/t25_menu_1080.png`.

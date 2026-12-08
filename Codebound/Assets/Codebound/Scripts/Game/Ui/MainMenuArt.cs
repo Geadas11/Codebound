@@ -20,7 +20,7 @@ namespace Codebound.Game
         static bool loaded, missing;
         static int built = -1;
 
-        public enum Icon { Play, Person, People, Map, Gear, Scroll, Power }
+        public enum Icon { Play, Person, People, Map, Gear, Scroll, Power, Plus }
 
         // ---------------------------------------------------------------- loading
         static Texture2D Load(string file)
@@ -197,7 +197,7 @@ namespace Codebound.Game
             });
             hazard = Tex(64, 16, (x, y) => ((x + y) / 6) % 2 == 0 ? amber : UiTheme.Hex(0x111111), FilterMode.Bilinear);
             BuildConsole(hc, steel, amber);
-            icons = new Texture2D[7];
+            icons = new Texture2D[Enum.GetValues(typeof(Icon)).Length];
             for (int i = 0; i < icons.Length; i++) icons[i] = MakeIcon((Icon)i);
         }
 
@@ -301,7 +301,7 @@ namespace Codebound.Game
             GUI.DrawTextureWithTexCoords(new Rect(dst.x + 4, dst.y + 6, dst.width, dst.height), logo, full);
             GUI.color = old;
             GUI.DrawTextureWithTexCoords(new Rect(dst.x, dst.y, dst.width * split, dst.height), logo, new Rect(0, 0.205f, split, 0.795f));
-            GUI.color = new Color(1f, 0.6f, 0.22f) * 1.35f;
+            GUI.color = new Color(1f, 0.6f, 0.22f) * (Ui.Animate ? 1.28f + 0.1f * Mathf.Sin(T * 1.3f) : 1.35f);   // BOUND breathes like a warm indicator
             GUI.DrawTextureWithTexCoords(new Rect(dst.x + dst.width * split, dst.y, dst.width * (1 - split), dst.height), logo, new Rect(split, 0.205f, 1 - split, 0.795f));
             GUI.color = old;
         }
@@ -415,6 +415,8 @@ namespace Codebound.Game
                     for (int k = 0; k < 3; k++) d = Union(d, Segment(p, new Vector2(-0.34f, 0.38f - k * 0.38f), new Vector2(0.34f, 0.38f - k * 0.38f), 0.07f));
                     return d;
                 }
+                case Icon.Plus:
+                    return Union(Segment(p, new Vector2(-0.7f, 0), new Vector2(0.7f, 0), 0.12f), Segment(p, new Vector2(0, -0.7f), new Vector2(0, 0.7f), 0.12f));
                 default:
                 {
                     float ring = Mathf.Abs(Circle(p, new Vector2(0, -0.08f), 0.66f)) - 0.1f;
@@ -476,6 +478,7 @@ namespace Codebound.Game
             float t = T, zoom = 1.02f + 0.008f * Mathf.Sin(t * 0.05f);
             w *= zoom; h *= zoom;
             GUI.DrawTexture(new Rect(r.x + (r.width - w) * 0.6f, r.y + (r.height - h) * 0.45f, w, h), tex);
+            Ui.Fill(r, new Color(0.015f, 0.02f, 0.03f, 0.45f));   // night-shift grade, same as the 3D stage: the factory stays readable, the UI stands out
             if (Ui.Animate)   // dust drifting through the lamp light
                 for (int i = 0; i < 60; i++)
                 {

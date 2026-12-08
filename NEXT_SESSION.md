@@ -24,6 +24,17 @@
 - Testes por `script eval`: não bloquear métodos `async` de `Game/Online.cs` (bloqueia o Editor); os de `OnlineClient` podem.
 - Próximo: servidor de produção (VPS + TLS + SMTP) e URL na build; testar ao vivo dois jogos com bilhete por TCP; relay para NAT estrito.
 
+## Menu principal (missões de 2026-11-25)
+- Plano, decisões e registo por etapa: `UI_PLAN.md` §7–11. Commit `312202a`.
+- Ecrãs em IMGUI com sistema próprio (`Game/Ui/`: `Ui.cs` = `UiNav` + campos, `UiTheme`, `UiArt` = `MenuBackdrop`, `MenuScreens`, `MultiplayerScreen`, `OptionsScreen`, `MainMenuArt`). Perfis e mundos: `Core/Worlds.cs` (+ `WorldStoreTests`).
+- Cena 3D do menu: `Tools/art/menu_stage.py` (corre no Blender por MCP; faz exec de `menu_scene.py` em cada chamada) exporta `Resources/MenuStage/menu_factory.fbx`. O `MenuStage.cs` monta-a 2000 m abaixo do mundo, na camada 31, com o renderer 3D extra (`Settings/MenuRenderer3D.asset`, Forward+, FXAA; o SMAA dá ecrã ciano). A configuração do renderer está em `Editor/MenuStageSetup.cs`.
+- Navegação: os botões levam a câmara até ao terminal (`GoTerminal`/`GoOverview`) e os ecrãs são desenhados no vidro (`TitleMenu.DrawOnTerminal`).
+- Linha de produção animada: `Game/Ui/MenuFactory.cs` (correias com pool, braços com IK e ciclo completo, máquinas, lâmpadas, vibração, partículas `SoftParticle.shader`). Só visual, em tempo não escalado (o título corre com `timeScale` 0). Custo ≈0,05 ms/frame.
+- Verificado a 1080p, 1440p e 4K; viagem a todos os ecrãs do terminal e regresso; 227/227 testes.
+- Turno da noite e entradas finais (Novo jogo / Carregar jogo / Definições / Sair do jogo): `UI_PLAN.md` §12 (por commitar).
+- **O palco do menu é agora a fábrica do Blender (T17)**: exportada por `Tools/art/menu_stage_t17.py` (`export_stage()` no Blender com `Codebound_Environment.blend` aberto) → `menu_factory.fbx` + `menu_materials.json`. Ver `UI_PLAN.md` §13 (por commitar). O `menu_stage.py` antigo continua no repositório mas já não é usado.
+- Ideias seguintes (não pedidas): som da fábrica no menu (prensa, correias, fornalhas) com o `Synth`; mais variedade de peças; a câmara do menu a seguir de leve o braço que trabalha.
+
 ## Mapa do código
 - Core: `Codebound/Assets/Codebound/Scripts/Core/` — `GameState.cs` (agregado + `SaveSystem`), `Factory.cs` (energia/ações/logística), `Machines.cs` (estados), `Buildings.cs`, `World.cs`, `Inventory.cs`, `Items.cs`, `Json.cs`.
 - Game: `.../Scripts/Game/` — `GameBootstrap.cs` (arranque, tick 20 Hz, F5/F9), `ProgramManager.cs` (ponte runtime + API), `MachinePanel.cs` (painel E + editor de código), `BuildController.cs`, `MiningController.cs`, `ChunkRenderer.cs`, `DebugHud.cs`.
@@ -63,4 +74,5 @@ Play Mode por CLI: `editor set_auto_tick` → `editor.playmode start` → `statu
 - Play Mode sem domain reload: estado estático novo precisa de reset em `SubsystemRegistration`.
 - Testar UI sem rato real: enviar `PointerDownEvent`/`PointerMoveEvent` (com `EventType.MouseDrag`)/`PointerUpEvent` para `panel.visualTree` via `script eval` (ver DEVELOPMENT_LOG parte 6).
 - Build via `script eval`: ligar `editor set_auto_tick` antes (com ele desligado o build ficou pendurado). Com o Editor fechado: `unity build --target StandaloneWindows64 --execute-method Codebound.EditorTools.BuildScript.BuildWindows Codebound`.
+- Capturas do menu 3D: `capture game_view -- --camera "Menu Camera"` mostra só a cena; sem `--camera` inclui a UI. Parsing de números em `script eval`: usar `CultureInfo.InvariantCulture` (o Editor está em pt).
 - Play Mode por script: depois de `GameBootstrap.NewGame(seed)` fazer `Time.timeScale = 1` e `TitleMenu.IsOpen = false` (por reflexão; o ecrã inicial ficou "aberto").

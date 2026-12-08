@@ -248,6 +248,9 @@ ui.hoursMinutes ¦ {0} h {1:00} min ¦ {0} h {1:00} min ¦ {0} h {1:00} min ¦ {
 ui.ok ¦ OK ¦ OK ¦ OK ¦ Aceptar ¦ OK ¦ OK ¦ OK ¦ OK ¦ 确定 ¦ 확인
 ui.quit ¦ Quit ¦ Sair ¦ Sair ¦ Salir ¦ Quitter ¦ Beenden ¦ Esci ¦ 終了 ¦ 退出 ¦ 종료
 ui.back ¦ Back ¦ Voltar ¦ Voltar ¦ Volver ¦ Retour ¦ Zurück ¦ Indietro ¦ 戻る ¦ 返回 ¦ 뒤로
+ui.newGame ¦ New Game ¦ Novo jogo ¦ Novo jogo ¦ Nueva partida ¦ Nouvelle partie ¦ Neues Spiel ¦ Nuova partita ¦ ニューゲーム ¦ 新游戏 ¦ 새 게임
+ui.loadGame ¦ Load Game ¦ Carregar jogo ¦ Carregar jogo ¦ Cargar partida ¦ Charger une partie ¦ Spiel laden ¦ Carica partita ¦ ロード ¦ 读取游戏 ¦ 게임 불러오기
+ui.settings ¦ Settings ¦ Definições ¦ Configurações ¦ Ajustes ¦ Paramètres ¦ Einstellungen ¦ Impostazioni ¦ 設定 ¦ 设置 ¦ 설정
 """
 
 T17 = {}

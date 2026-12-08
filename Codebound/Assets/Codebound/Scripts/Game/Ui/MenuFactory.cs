@@ -29,7 +29,7 @@ namespace Codebound.Game
         sealed class Belt
         {
             public string name; public Vector3 a, b, dir, side; public float len;
-            public float baseSpeed, speed, phase; public int holds;
+            public float baseSpeed, speed, phase; public int holds; public bool endBlock; public float stopD;   // stopD: a stop gate short of the end (0: the end itself)   // endBlock: the end stop is taken (a tote is being lifted off it)
             public Belt next; public float nextAt; public Vector3 nextEntry; public float bridge;   // the short hop onto the next belt
             public bool spawn, sink; public Kind[] kinds; public float gap, nextGap; public int spawnCount;
             public readonly List<Item> items = new List<Item>();   // front (largest d) first
@@ -92,6 +92,7 @@ namespace Codebound.Game
             Belts();
             Machines();
             Arms();
+            Rigs();
             Sways();
             Particles();
             Prime();
@@ -106,10 +107,15 @@ namespace Codebound.Game
         // ------------------------------------------------------------------ setup
         void Kinds()
         {
-            foreach (var (n, h, w) in new[] { ("crate", 0.25f, 0.25f), ("ore", 0.18f, 0.24f), ("plate", 0.04f, 0.3f), ("coil", 0.22f, 0.19f) })
+            foreach (var (n, h0, w0) in new[] { ("crate", 0.25f, 0.25f), ("ore", 0.18f, 0.24f), ("plate", 0.04f, 0.3f), ("coil", 0.22f, 0.19f) })
             {
                 var p = Find(root, "Proto_Item_" + n);
                 if (p == null) continue;
+                float h = h0, w = w0;
+                if (n == "crate" && p.TryGetComponent<Renderer>(out var pr) && pr.bounds.size.y > 0.01f)
+                {   // the tote (T20) is measured: its origin sits at the bottom centre, so it stands ON the belt
+                    h = (pr.bounds.max.y - p.position.y) / 2; w = Mathf.Max(pr.bounds.extents.x, pr.bounds.extents.z);
+                }
                 p.gameObject.SetActive(false);
                 kinds[n] = new Kind { name = n, proto = p, halfH = h, halfW = w };
             }
@@ -154,17 +160,21 @@ namespace Codebound.Game
                 belts.Add(b);
                 return b;
             }
-            var front = Make("Front", 0.62f, true, true, new[] { "ore", "crate" }, 1.25f);
+            var dockA = Make("DockA", 0.45f, true, false, new[] { "crate" }, 1.5f);   // T17 factory: totes queue at the dock ends for the arms
+            Make("DockB", 0.42f, true, false, new[] { "crate" }, 1.7f);
+            var front = Make("Front", 0.62f, dockA == null, true, new[] { "ore", "crate" }, 1.25f);   // fed by the arms when there are docks
             var mid = Make("Mid", 0.55f, true, true, new[] { "plate", "coil", "plate" }, 1.1f);
             var high = Make("High", 0.7f, true, true, new[] { "crate", "plate" }, 1.6f);
             var incline = Make("Incline", 0.6f, false, false, new string[0], 0.9f);
-            if (incline != null && high != null)
-            {   // the incline hands over to the high belt where they meet
-                incline.next = high;
-                incline.nextAt = Mathf.Clamp(Vector3.Dot(incline.b - high.a, high.dir), 0, high.len);
-                incline.nextEntry = high.a + high.dir * incline.nextAt;
-                incline.bridge = Mathf.Max(0.05f, (incline.nextEntry - incline.b).magnitude);
+            void Link(Belt from, Belt to)
+            {   // a belt that ends where another starts hands its items over
+                from.next = to;
+                from.nextAt = Mathf.Clamp(Vector3.Dot(from.b - to.a, to.dir), 0, to.len);
+                from.nextEntry = to.a + to.dir * from.nextAt;
+                from.bridge = Mathf.Max(0.05f, (from.nextEntry - from.b).magnitude);
             }
+            if (incline != null && high != null) { Link(incline, high); high.spawn = false; }   // fed by the incline: its own spawn point sat on the incline's end
+            if (front != null && incline != null && (front.b - incline.a).magnitude < 1f) Link(front, incline);   // one continuous supply line (T17 factory)
         }
 
         static Material BeltMaterial()
@@ -355,6 +365,7 @@ namespace Codebound.Game
             if (!motion) { foreach (var s in shakers) s.t.localPosition = s.basePos; return; }
             foreach (var b in belts) MoveBelt(b, dt, t);
             foreach (var a in arms) RunArm(a, dt);
+            foreach (var g in rigs) RunRig(g, dt);
             foreach (var m in machines) RunMachine(m, dt, t);
             foreach (var s in shakers)
             {
@@ -387,7 +398,9 @@ namespace Codebound.Game
             {
                 var it = b.items[i];
                 float d = Mathf.Min(it.d + b.speed * dt, limit);
-                float end = b.next != null ? b.len + b.bridge : b.sink ? b.len + 1.1f : b.len - 0.25f;
+                float end = b.next != null ? b.len + b.bridge : b.sink ? b.len + 1.1f : (b.stopD > 0 ? b.stopD : b.len - 0.25f) - (b.endBlock ? Mathf.Max(0.55f, (it.kind.halfW + 0.3f) * 1.4f) : 0);
+                if (b.next != null && d > b.len && it.d <= b.len && !Free(b.next, b.nextAt, it.kind.halfW + 0.35f))
+                    d = b.len;   // wait at the end of this belt, not on the next one's entry where the last item still is
                 if (b.next != null && d >= end)
                 {
                     if (Free(b.next, b.nextAt, it.kind.halfW + 0.35f)) { b.items.RemoveAt(i); i--; Insert(b.next, it, b.nextAt); continue; }
@@ -398,6 +411,8 @@ namespace Codebound.Game
                     b.items.RemoveAt(i); i--;
                     var m = b.name == "Front" ? Get("AsmHero") : null;
                     if (m != null && it.kind.name == "crate") Feed(m);
+                    if (arms.Count == 0)   // a line without arms (T17 factory) counts what its belts deliver
+                        switch (it.kind.name) { case "ore": oreLifted++; break; case "coil": coilsMoved++; break; case "plate": platesSmelted++; break; default: cratesBuilt++; break; }
                     Give(it); continue;
                 }
                 it.d = Mathf.Min(d, end);
@@ -436,6 +451,249 @@ namespace Codebound.Game
             it.belt = b; it.d = d; it.held = false;
             int i = 0; while (i < b.items.Count && b.items[i].d > d) i++;
             b.items.Insert(i, it);
+        }
+
+        // ------------------------------------------------------------------ rigged arms (T17 factory: the arm's own joints, exported with their pivots)
+        sealed class Rig
+        {
+            public Transform turret, lower, upper, wrist, tool, tip, fingerL, fingerR; public Vector3 openL, openR; public float grip;   // grip 0 open .. 1 closed
+            public Quaternion t0, l0, u0, w0, tool0; public float l1, l2, hang;
+            public Belt src, dst; public float placeD, trackD; public Vector3 pick, place, at, from, to; public int step; public float time, dur, hold;
+            public Item held; public Quaternion heldYaw; public Vector3 heldOff, offT;   // the belt's own tote, gripped by its wall
+            public float roll, rollEnd, rollFrom, rollPick;   // wrist turn about the vertical: lines the jaws up with the wall, then the tote with the belt
+            public Vector3 jawRest, wristRest;   // jaw closing axis and wrist position in the exported rest pose
+            public readonly List<(Transform t, Vector3 p0, Quaternion r0, Vector3 p1, Quaternion r1)> pieces = new List<(Transform, Vector3, Quaternion, Vector3, Quaternion)>();   // linkage: closed rest -> "<name>open" marker
+        }
+        readonly List<Rig> rigs = new List<Rig>();
+
+        /// <summary>RobArm_&lt;belt&gt;_Turret/Lower/Upper/Wrist/Tote: each arm unloads the dock belt it is named after onto the supply line.</summary>
+        void Rigs()
+        {
+            var front = belts.Find(b => b.name == "Front");
+            if (front == null || !kinds.TryGetValue("crate", out var tote)) return;
+            foreach (var tr in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (!tr.name.StartsWith("RobArm_") || !tr.name.EndsWith("_Turret")) continue;
+                string key = tr.name.Substring(7, tr.name.Length - 7 - "_Turret".Length);
+                Transform P(string part) => Find(root, "RobArm_" + key + "_" + part);
+                var g = new Rig { turret = tr, lower = P("Lower"), upper = P("Upper"), wrist = P("Wrist"), fingerL = P("Fingerl"), fingerR = P("Fingerr"), src = belts.Find(b => b.name == key), dst = front };
+                var tool = P("Tool");
+                if (g.lower == null || g.upper == null || g.wrist == null || g.src == null || tool == null) continue;
+                var mid = tool.position; g.jawRest = tool.right;
+                if (g.fingerL != null && g.fingerR != null && g.fingerL.TryGetComponent<Renderer>(out var rl) && g.fingerR.TryGetComponent<Renderer>(out var rr2))
+                { mid = (rl.bounds.center + rr2.bounds.center) / 2; g.jawRest = Flat(rr2.bounds.center - rl.bounds.center); }
+                g.tip = P("Tip");   // marker from Blender; older exports: between the two jaws (measured from their geometry)
+                if (g.tip == null) { g.tip = new GameObject(key + "GripTip").transform; g.tip.position = mid; g.tip.SetParent(tool, true); }
+                foreach (Transform c in tool)
+                {
+                    var o = tool.Find(c.name + "open");
+                    if (o != null) g.pieces.Add((c, c.localPosition, c.localRotation, o.localPosition, o.localRotation));
+                }
+                g.wristRest = g.wrist.position;
+                if (g.fingerL != null) g.openL = g.fingerL.localPosition;
+                if (g.fingerR != null) g.openR = g.fingerR.localPosition;
+                g.t0 = g.turret.localRotation; g.l0 = g.lower.localRotation; g.u0 = g.upper.localRotation; g.w0 = g.wrist.localRotation; g.tool = tool; g.tool0 = tool.localRotation;
+                g.l1 = (g.upper.position - g.lower.position).magnitude; g.l2 = (g.wrist.position - g.upper.position).magnitude;
+                g.hang = (g.wrist.position - g.tip.position).magnitude;   // the tool hangs straight down in every pose
+                float lift = 2 * tote.halfH - Grip + g.hang;   // wrist height above the belt: the jaws hold the top of the tote
+                float abreast = Vector3.Dot(tr.position - g.src.a, g.src.dir);   // a stop gate abreast of an arm beside the dock; an arm past its end takes from the end
+                g.src.stopD = abreast < g.src.len - 0.25f ? Mathf.Max(0.6f, abreast) : g.src.len - 0.25f;
+                g.pick = g.src.a + g.src.dir * g.src.stopD + Vector3.up * lift;   // where the dock belt holds its front tote
+                // arms facing each other across the belt each get their own drop spot, 1.4 m apart
+                g.placeD = Mathf.Clamp(Project(front, tr.position) + 0.7f * Mathf.Sign(Vector3.Dot(tr.position - front.a, front.side)), 0.6f, front.len - 0.6f);
+                g.place = front.a + front.dir * g.placeD + Vector3.up * lift;
+                g.at = g.pick + Vector3.up * 0.32f;
+                rigs.Add(g);
+            }
+        }
+
+        const float Grip = 0.09f;   // how far down the tote's sides the jaws close
+
+        static void Move(Rig g, int step, Vector3 to, float dur) { g.step = step; g.from = g.at; g.to = to; g.time = 0; g.dur = dur; g.hold = 0; }
+
+        /// <summary>The rotation a tote gets on a belt at the moment it is put down (same formula as Place).</summary>
+        static Quaternion BeltRotation(Belt b, Item it) =>
+            Quaternion.LookRotation(b.dir, Vector3.Cross(b.dir, b.side)) * Quaternion.Euler(0, it.jitter, 0) * it.kind.proto.rotation;
+
+        /// <summary>Jaws: open 0 .. closed 1. The gripper's own linkage moves between its closed rest pose and the exported
+        /// open markers; older exports slide the two fingers along the tool's side axis.</summary>
+        static void Jaws(Rig g)
+        {
+            if (g.pieces.Count > 0)
+            {
+                float o = 1 - g.grip;
+                foreach (var p in g.pieces) { p.t.localPosition = Vector3.Lerp(p.p0, p.p1, o); p.t.localRotation = Quaternion.Slerp(p.r0, p.r1, o); }
+                return;
+            }
+            if (g.fingerL == null || g.fingerR == null) return;
+            float k = Mathf.Lerp(1f, 0.22f / 0.29f, g.grip);
+            var mid = (g.openL + g.openR) / 2;
+            g.fingerL.localPosition = mid + (g.openL - mid) * k;
+            g.fingerR.localPosition = mid + (g.openR - mid) * k;
+        }
+
+        /// <summary>Minimum-jerk profile: position, speed and acceleration all start and end at rest (no visible kick).</summary>
+        public static float Quintic(float k) { k = Mathf.Clamp01(k); return k * k * k * (k * (k * 6 - 15) + 10); }
+
+        static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
+
+        /// <summary>Swing duration from the turret angle: 50 deg/s on average (peak ~94 deg/s with the minimum-jerk
+        /// profile), like a real handling robot; never under 1.4 s.</summary>
+        static float SwingTime(Rig g, Vector3 to)
+        {
+            var c = g.turret.position;
+            return Mathf.Max(1.4f, Mathf.Abs(Vector3.SignedAngle(Flat(g.at - c), Flat(to - c), Vector3.up)) / 50f);
+        }
+
+        /// <summary>Wait for a tote at the dock end, take it, swing over the supply belt, put it down, come back.
+        /// Every segment follows the minimum-jerk profile; swings travel on an arc around the turret (as a real robot's
+        /// joint-space move does) with a gentle lift; the gripper dwells a moment to close and to open.</summary>
+        void RunRig(Rig g, float dt)
+        {
+            var up = Vector3.up * 0.45f;   // approach / retreat height: a lifted tote clears the next one on the belt
+            g.time += dt;
+            float k = Mathf.Clamp01(g.time / Mathf.Max(0.01f, g.dur)), e = Quintic(k);
+            bool swing = g.step == 4 || g.step == 8;
+            if (g.step != 0)
+            {
+                if (swing)
+                {   // joint-space move, like a cobot: turret, shoulder and elbow angles each ease from start to end together
+                    var c = g.turret.position; float sy = g.lower.position.y; Vector3 a0 = g.from - c, a1 = g.to - c;
+                    float ang = Vector3.SignedAngle(Flat(a0), Flat(a1), Vector3.up);
+                    var (s0, u0) = Joints(g, Flat(a0).magnitude, g.from.y - sy);
+                    var (s1, u1) = Joints(g, Flat(a1).magnitude, g.to.y - sy);
+                    float sh = Mathf.Lerp(s0, s1, e), ua = Mathf.Lerp(u0, u1, e);
+                    float r = g.l1 * Mathf.Cos(sh) + g.l2 * Mathf.Cos(ua), v = g.l1 * Mathf.Sin(sh) + g.l2 * Mathf.Sin(ua);
+                    r -= Mathf.Max(0, (Flat(a0).magnitude + Flat(a1).magnitude) / 2 - 1.5f) * Mathf.Sin(e * Mathf.PI);   // tuck in mid-swing to clear the tall feeder between the docks
+                    var dir = Quaternion.AngleAxis(ang * e, Vector3.up) * Flat(a0).normalized;
+                    g.at = c + dir * r; g.at.y = sy + v;
+                }
+                else g.at = Vector3.LerpUnclamped(g.from, g.to, e);
+            }
+            switch (g.step)
+            {
+                case 0:   // the dock keeps running: its front tote waits at the end stop, the ones behind queue up
+                    if (g.src.items.Count > 0 && g.src.items[0].d >= g.src.stopD - 0.02f)
+                    { (g.pick, g.rollPick) = PickFor(g, g.src.items[0]); g.rollFrom = g.roll; Move(g, 1, g.pick, 0.9f); }
+                    break;
+                case 1:
+                    if (g.src.items.Count > 0 && g.hold == 0) { (g.pick, g.rollPick) = PickFor(g, g.src.items[0]); g.to = g.pick; }   // follow the tote onto the end stop
+                    if (k < 1) break;
+                    g.hold += dt; g.grip = Quintic(g.hold / 0.28f);   // jaws close on the wall
+                    if (g.hold < 0.28f) break;
+                    g.held = g.src.items[0]; g.src.items.RemoveAt(0); g.held.held = true; g.held.belt = null; g.src.endBlock = true;   // the same tote leaves the belt; the next waits until it is clear
+                    {
+                        var yaw = Quaternion.AngleAxis(g.roll, Vector3.up) * Quaternion.Euler(0, g.turret.eulerAngles.y, 0);
+                        var off = g.held.t.position - g.tip.position;
+                        g.heldYaw = Quaternion.Inverse(yaw) * g.held.t.rotation; g.heldOff = Quaternion.Inverse(yaw) * off;
+                        g.offT = Quaternion.Inverse(g.held.t.rotation) * off;
+                    }
+                    Move(g, 3, g.pick + up, 0.7f); break;
+                case 3:   // an arm may swing out while the other is returning home, but not while it is out over the belt
+                    if (k >= 1) g.src.endBlock = false;   // lifted clear: the queue may close up underneath
+                    if (k < 1 || rigs.Exists(o => o != g && o.step >= 4 && o.step <= 7)) break;
+                    float a = Vector3.SignedAngle(Flat(g.at - g.turret.position), Flat(g.place - g.turret.position), Vector3.up);
+                    if (Mathf.Abs(Mathf.DeltaAngle(g.roll, YawTo(Carry(g), BeltRotation(g.dst, g.held)) - a)) > 90) g.held.jitter += 180;   // a tote is symmetric: turn the short way
+                    // the wrist goes where the tote, still in the jaws, lands exactly on its belt spot
+                    g.place = g.dst.a + g.dst.dir * g.placeD - BeltRotation(g.dst, g.held) * g.offT + Vector3.up * g.hang;
+                    g.rollFrom = g.roll;
+                    Move(g, 4, g.place + up, SwingTime(g, g.place));
+                    break;
+                case 4: if (k >= 1 && Free(g.dst, g.placeD, g.held.kind.halfW + 0.12f)) { g.trackD = g.placeD; Move(g, 5, g.place, 0.75f); } break;   // a gap passes under the drop
+                case 5:
+                    {   // conveyor tracking: the supply belt keeps running, the arm moves with it while it puts the tote down
+                        float dd = g.dst.speed * dt; var sh = g.dst.dir * dd;
+                        g.trackD += dd; g.from += sh; g.to += sh; g.place += sh; g.at += sh;
+                    }
+                    if (k < 1) break;
+                    g.hold += dt; g.grip = 1 - Quintic(g.hold / 0.22f);   // jaws open
+                    if (g.hold < 0.22f) break;
+                    Insert(g.dst, g.held, g.trackD); g.held = null;   // and the same tote rides on
+                    g.rollEnd = g.roll;
+                    Move(g, 7, g.place + up, 0.6f); break;
+                case 7:   // rise out of the tote still tracking the belt, so the open jaws never cut through its wall
+                    { var sh = g.dst.dir * (g.dst.speed * dt); g.from += sh; g.to += sh; g.at += sh; }
+                    if (k >= 1) Move(g, 8, g.pick + up, SwingTime(g, g.pick));
+                    break;
+                case 8: if (k >= 1) { g.step = 0; g.at = g.pick + up; } break;
+            }
+            // the wrist turns the jaws towards the belt heading during the swing out, and back on the way home
+            e = Quintic(g.time / Mathf.Max(0.01f, g.dur));   // fresh: the switch may just have started a new segment
+            if (g.held != null && g.step >= 4)
+            {
+                float need = YawTo(Carry(g), BeltRotation(g.dst, g.held));
+                g.roll = g.step == 4 ? Mathf.LerpAngle(g.rollFrom, need, e) : need;
+            }
+            else if (g.step == 8) g.roll = Mathf.LerpAngle(g.rollEnd, 0, e);
+            else if (g.step == 1) g.roll = Mathf.LerpAngle(g.rollFrom, g.rollPick, e);   // jaws turn across the wall on the way down
+            Pose(g);
+            Jaws(g);
+            if (g.held != null)
+            {   // the tote is held rigidly: it turns and swings exactly as the jaws do
+                var yaw = Quaternion.AngleAxis(g.roll, Vector3.up) * Quaternion.Euler(0, g.turret.eulerAngles.y, 0);
+                g.held.t.position = g.tip.position + yaw * g.heldOff;
+                g.held.t.rotation = yaw * g.heldYaw;
+            }
+        }
+
+        const float Wall = 0.015f;   // tote wall thickness: the jaws close across it
+
+        /// <summary>Wrist target and wrist roll that put the open jaws across the tote's long wall nearest the turret
+        /// (the tote is wider than the gripper opens, so a real cobot takes it by the rim).</summary>
+        (Vector3 wrist, float roll) PickFor(Rig g, Item it)
+        {
+            var t = it.t; var c = t.position; var n = Flat(t.forward).normalized; float ext = it.kind.halfW;
+            if (t.TryGetComponent<MeshFilter>(out var mf) && mf.sharedMesh != null)
+            {
+                var b = mf.sharedMesh.bounds; var size = Vector3.Scale(b.extents, t.lossyScale);
+                c = t.TransformPoint(b.center); ext = float.MaxValue;
+                for (int i = 0; i < 3; i++)
+                {
+                    var ax = t.rotation * (i == 0 ? Vector3.right : i == 1 ? Vector3.up : Vector3.forward);
+                    if (Mathf.Abs(ax.y) > 0.5f || Mathf.Abs(size[i]) >= ext) continue;
+                    ext = Mathf.Abs(size[i]); n = Flat(ax).normalized;
+                }
+            }
+            if (Vector3.Dot(n, g.turret.position - c) < 0) n = -n;
+            var tip = Flat(c) + n * (ext - Wall / 2); tip.y = t.position.y + 2 * it.kind.halfH - Grip;
+            var w = tip + Vector3.up * g.hang; var c0 = g.turret.position;
+            var jaw = Quaternion.AngleAxis(Vector3.SignedAngle(Flat(g.wristRest - c0), Flat(w - c0), Vector3.up), Vector3.up) * g.jawRest;
+            float r = Vector3.SignedAngle(Flat(jaw), n, Vector3.up);
+            if (r > 90) r -= 180; else if (r < -90) r += 180;   // the jaws are symmetric
+            return (w, r);
+        }
+
+        /// <summary>Planar two-bone IK (elbow up, as Pose): shoulder and upper-arm absolute elevations (rad) for a wrist at
+        /// reach r, height v above the shoulder.</summary>
+        static (float sh, float ua) Joints(Rig g, float r, float v)
+        {
+            float d = Mathf.Clamp(Mathf.Sqrt(r * r + v * v), 0.05f, g.l1 + g.l2 - 0.01f);
+            float sh = Mathf.Atan2(v, r) + Mathf.Acos(Mathf.Clamp((g.l1 * g.l1 + d * d - g.l2 * g.l2) / (2 * g.l1 * d), -1, 1));
+            return (sh, Mathf.Atan2(v - g.l1 * Mathf.Sin(sh), r - g.l1 * Mathf.Cos(sh)));
+        }
+
+        /// <summary>The held tote's rotation with the wrist unturned: it follows the turret yaw.</summary>
+        static Quaternion Carry(Rig g) => Quaternion.Euler(0, g.turret.eulerAngles.y, 0) * g.heldYaw;
+
+        /// <summary>Signed yaw (deg, about world up) that turns rotation `from` into `to` (both upright).</summary>
+        static float YawTo(Quaternion from, Quaternion to) => Vector3.SignedAngle(Vector3.forward, Flat(to * Quaternion.Inverse(from) * Vector3.forward), Vector3.up);
+
+        /// <summary>Two-bone IK on the exported joints: turret yaw, shoulder and elbow pitch reach the wrist target, the tote hangs straight down.</summary>
+        static void Pose(Rig g)
+        {
+            g.turret.localRotation = g.t0; g.lower.localRotation = g.l0; g.upper.localRotation = g.u0; g.wrist.localRotation = g.w0; g.tool.localRotation = g.tool0;
+            var up = Vector3.up; var w = g.at;
+            Vector3 Flat(Vector3 v) { v.y = 0; return v.sqrMagnitude > 1e-6f ? v.normalized : Vector3.forward; }
+            g.turret.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(Flat(g.wrist.position - g.turret.position), Flat(w - g.turret.position), up), up) * g.turret.rotation;
+            var s = g.lower.position; var fwd = Flat(w - s); var h = Vector3.Cross(fwd, up);   // +angle about h lifts towards up
+            float Elev(Vector3 v) => Mathf.Atan2(Vector3.Dot(v, up), Vector3.Dot(v, fwd)) * Mathf.Rad2Deg;
+            var dv = w - s; float d = Mathf.Clamp(dv.magnitude, 0.05f, g.l1 + g.l2 - 0.01f);
+            float shoulder = Elev(dv) + Mathf.Acos(Mathf.Clamp((g.l1 * g.l1 + d * d - g.l2 * g.l2) / (2 * g.l1 * d), -1, 1)) * Mathf.Rad2Deg;   // elbow up
+            g.lower.rotation = Quaternion.AngleAxis(shoulder - Elev(g.upper.position - s), h) * g.lower.rotation;
+            var el = g.upper.position;
+            g.upper.rotation = Quaternion.AngleAxis(Elev(w - el) - Elev(g.wrist.position - el), h) * g.upper.rotation;
+            g.wrist.rotation = Quaternion.AngleAxis(-90 - Elev(g.tip.position - g.wrist.position), h) * g.wrist.rotation;
+            g.tool.rotation = Quaternion.AngleAxis(g.roll, (g.tool.position - g.tip.position).normalized) * g.tool.rotation;   // axis 5: only the flange turns, about its own axis
         }
 
         // ------------------------------------------------------------------ arms

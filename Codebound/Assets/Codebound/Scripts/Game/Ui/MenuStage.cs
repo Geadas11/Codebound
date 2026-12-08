@@ -18,6 +18,17 @@ namespace Codebound.Game
     public sealed class MenuStage : MonoBehaviour
     {
         public const int Layer = 31;
+
+        /// <summary>Art bible (UI_PLAN.md §14) — night shift: graphite and steel under cool low light, safety orange only as the signal colour.</summary>
+        static class Night
+        {
+            public static readonly Color Key = UiTheme.Hex(0xBFD2E6);              // cool moonlight / LED key
+            public static readonly Color Led = UiTheme.Hex(0xD4E2F4);              // high-bay LED fixtures
+            public static readonly Color AmbientSky = UiTheme.Hex(0x1C2026) * 1.4f; // void blue
+            public static readonly Color AmbientEquator = UiTheme.Hex(0x2A2E35) * 0.6f;
+            public static readonly Color AmbientGround = UiTheme.Hex(0x14110F);
+            public static readonly Color Fog = UiTheme.Hex(0x1C2026) * 0.75f;
+        }
         const int RendererIndex = 1;
 
         public static MenuStage Instance { get; private set; }
@@ -29,13 +40,14 @@ namespace Codebound.Game
         bool ready;
         Vector3 overPos, overLook, termPos, termLook, screenCenter, screenNormal;
         Vector3[] screen = new Vector3[4];   // TL, TR, BR, BL
-        float overFov = 58, termFov = 30;
+        float overFov = 46, termFov = 30;   // overview: the 24 mm lens of the Blender framing (Mark_Cam_Overview)
         float travel, target, travelTime = 1.6f;
         Action arrived;
         readonly List<(Transform t, float speed)> spinners = new List<(Transform, float)>();
         readonly List<(Renderer r, float period, float phase)> blinkers = new List<(Renderer, float, float)>();
         readonly List<(Light l, float baseI, float seed)> fires = new List<(Light, float, float)>();
         Transform trolley; Vector3 trolleyA, trolleyB;
+        readonly List<(Transform t, Vector3 home, Vector3 axis, float seed, Quaternion homeRot)> shuttles = new List<(Transform, Vector3, Vector3, float, Quaternion)>();
         MenuFactory factory; string cursorStatus; bool cursorOn;
         TextMesh[] codeLines; TextMesh cursor;
         AmbientMode oldAmbient; Color oldSky, oldEquator, oldGround; bool oldFog; Color oldFogColor; float oldFogDensity; FogMode oldFogMode;
@@ -138,9 +150,57 @@ namespace Codebound.Game
             ["CyanLed"] = (Color.black, 0, 0.5f, new Color(0.3f, 0.8f, 1f) * 4f),
             ["RedLed"] = (Color.black, 0, 0.5f, new Color(1f, 0.15f, 0.06f) * 4f),
             ["LampTube"] = (Color.black, 0, 0.5f, new Color(1f, 0.8f, 0.55f) * 8f),
-            ["WindowSky"] = (Color.black, 0, 0.5f, new Color(0.45f, 0.62f, 0.9f) * 2.2f),
+            ["WindowSky"] = (Color.black, 0, 0.5f, new Color(0.16f, 0.24f, 0.42f) * 1.1f),   // night sky behind the glazing
             ["ScreenBg"] = (new Color(0.01f, 0.02f, 0.025f), 0, 0.92f, new Color(0.03f, 0.08f, 0.09f)),
         };
+
+        static Dictionary<string, object> exported;
+
+        /// <summary>Base colour, metal, smoothness, emission and alpha of each material, written by Tools/art/menu_stage_t17.py.</summary>
+        static Dictionary<string, object> Exported()
+        {
+            if (exported != null) return exported;
+            var ta = Resources.Load<TextAsset>("MenuStage/menu_materials");
+            exported = ta != null && Core.Json.Parse(ta.text) is Dictionary<string, object> d ? d : new Dictionary<string, object>();
+            return exported;
+        }
+
+        static (Color color, float metal, float smooth, Color emit) Apply(Material m, object entry)
+        {
+            var e = (Dictionary<string, object>)entry;
+            Color C(string k) { var l = (List<object>)e[k]; return new Color((float)(double)l[0], (float)(double)l[1], (float)(double)l[2]); }
+            var lk = (C("color"), (float)(double)e["metal"], (float)(double)e["smooth"], C("emit"));
+            float alpha = (float)(double)e["alpha"];
+            m.SetColor("_BaseColor", new Color(lk.Item1.r, lk.Item1.g, lk.Item1.b, alpha)); m.SetFloat("_Metallic", lk.Item2); m.SetFloat("_Smoothness", lk.Item3);
+            if (lk.Item4.maxColorComponent > 0) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", lk.Item4); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; }
+            if (alpha < 0.99f)
+            {   // glass and mesh fences: URP Lit transparent
+                m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetFloat("_ZWrite", 0);
+                m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = (int)RenderQueue.Transparent;
+            }
+            if (e.TryGetValue("albedo", out var alb) && Resources.Load<Texture2D>("MenuStage/" + (string)alb) is Texture2D at)
+            {   // Poly Haven surface (T19): own colour x texture / its mean, at the real tile size (box UVs are metres)
+                float tile = (float)(double)e["tile"], mean = e.TryGetValue("mean", out var mv) ? (float)(double)mv : 0.5f;
+                var c = lk.Item1 / Mathf.Max(0.05f, mean);
+                m.SetTexture("_BaseMap", at); m.SetColor("_BaseColor", new Color(Mathf.Min(c.r, 1.5f), Mathf.Min(c.g, 1.5f), Mathf.Min(c.b, 1.5f), alpha));
+                m.SetTextureScale("_BaseMap", new Vector2(1 / tile, 1 / tile));
+                if (e.TryGetValue("normal", out var nrm) && Resources.Load<Texture2D>("MenuStage/" + (string)nrm) is Texture2D nt)
+                {
+                    m.SetTexture("_BumpMap", nt); m.EnableKeyword("_NORMALMAP");
+                    m.SetFloat("_BumpScale", e.TryGetValue("nstr", out var ns) ? (float)(double)ns : 1f);
+                }
+            }
+            if (e.TryGetValue("tex", out var tex) && Resources.Load<Texture2D>("MenuStage/" + (string)tex) is Texture2D t)
+            {   // weathering baked in Blender (bake_floor): the box UVs are metres, so scale and offset map the baked square
+                float size = (float)(double)e["size"];
+                t.wrapMode = TextureWrapMode.Clamp;
+                m.SetTexture("_BaseMap", t); m.SetColor("_BaseColor", Color.white);
+                m.SetTextureScale("_BaseMap", new Vector2(1 / size, 1 / size));
+                m.SetTextureOffset("_BaseMap", new Vector2(-(float)(double)e["x0"] / size, -(float)(double)e["y0"] / size));
+            }
+            return lk;
+        }
 
         void Materials()
         {
@@ -162,7 +222,8 @@ namespace Codebound.Game
                             if (lk.emit.maxColorComponent > 0) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", lk.emit); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; }
                         }
                         else if (key == "FireBrick") { m.SetColor("_BaseColor", new Color(0.3f, 0.12f, 0.07f)); m.SetFloat("_Metallic", 0); m.SetFloat("_Smoothness", 0.2f); }
-                        if (lk.emit.maxColorComponent <= 0 && key != "ScreenBg")   // worn surfaces: grime in the base map
+                        else if (Exported().TryGetValue(key, out var ex)) lk = Apply(m, ex);   // the factory's own materials (menu_materials.json)
+                        if (lk.emit.maxColorComponent <= 0 && key != "ScreenBg" && m.GetTexture("_BaseMap") == null)   // worn surfaces: grime in the base map (unless a bake already is)
                         {
                             m.SetTexture("_BaseMap", Grime());
                             m.SetTextureScale("_BaseMap", new Vector2(0.35f, 0.35f));
@@ -184,8 +245,8 @@ namespace Codebound.Game
                 l.cullingMask = 1 << Layer;
                 string n = l.name;
                 l.shadows = LightShadows.None;
-                if (n.StartsWith("LampLight")) { l.type = LightType.Spot; l.intensity = 42; l.range = 19; l.spotAngle = 82; l.innerSpotAngle = 34; l.color = new Color(1f, 0.66f, 0.36f); }
-                else if (n.StartsWith("WindowShaft")) { l.type = LightType.Spot; l.intensity = 60; l.range = 90; l.spotAngle = 32; l.innerSpotAngle = 10; l.color = new Color(0.62f, 0.74f, 1f); }
+                if (n.StartsWith("LampLight")) { l.type = LightType.Spot; l.intensity = 30; l.range = 19; l.spotAngle = 82; l.innerSpotAngle = 34; l.color = Night.Led; }   // cool LED high bays: orange stays the signal colour
+                else if (n.StartsWith("WindowShaft")) { l.type = LightType.Spot; l.intensity = 16; l.range = 90; l.spotAngle = 32; l.innerSpotAngle = 10; l.color = new Color(0.5f, 0.62f, 1f); }   // night shift: moonlight, not daylight
                 else if (n.EndsWith("Fire")) { l.type = LightType.Point; l.intensity = 9; l.range = 9; l.color = new Color(1f, 0.42f, 0.1f); fires.Add((l, 9, n.GetHashCode() % 100)); }
                 else if (n.StartsWith("TermKeyLight")) { l.intensity = 16; l.range = 9; l.spotAngle = 60; l.color = new Color(1f, 0.75f, 0.5f); l.shadows = LightShadows.Soft; }
                 else if (n.StartsWith("EmblemLight")) { l.intensity = 90; l.range = 18; l.spotAngle = 58; l.color = new Color(1f, 0.72f, 0.45f); }
@@ -203,26 +264,17 @@ namespace Codebound.Game
             // a cool key from above (moonlight through the roof lights) gives every shape a readable top
             var sun = new GameObject("Menu Key").AddComponent<Light>();
             sun.transform.SetParent(transform, false);
-            sun.type = LightType.Directional; sun.color = new Color(0.85f, 0.78f, 0.72f); sun.intensity = 0.22f;
+            sun.type = LightType.Directional; sun.color = Night.Key; sun.intensity = 0.35f;
             sun.transform.rotation = Quaternion.Euler(58, 150, 0); sun.cullingMask = 1 << Layer; sun.shadows = LightShadows.Soft;
             sun.gameObject.layer = Layer;
-            // the Codebound emblem on the right wall gets its own warm spot (Blender (19.5, 6, 7.5) → stage (-19.5, 7.5, -6))
-            var emblemAt = transform.TransformPoint(new Vector3(-19.4f, 7.5f, -6f));
-            var spot = new GameObject("Emblem Spot") { layer = Layer }.AddComponent<Light>();
-            spot.transform.SetParent(transform, false);
-            spot.transform.position = transform.TransformPoint(new Vector3(-13.5f, 11.5f, -3.5f));
-            spot.transform.rotation = Quaternion.LookRotation(emblemAt - spot.transform.position);
-            spot.type = LightType.Spot; spot.spotAngle = 42; spot.innerSpotAngle = 20; spot.range = 16; spot.intensity = 70;
-            spot.color = new Color(1f, 0.7f, 0.42f); spot.cullingMask = 1 << Layer; spot.shadows = LightShadows.Soft;
-
             oldAmbient = RenderSettings.ambientMode; oldSky = RenderSettings.ambientSkyColor; oldEquator = RenderSettings.ambientEquatorColor; oldGround = RenderSettings.ambientGroundColor;
             oldFog = RenderSettings.fog; oldFogColor = RenderSettings.fogColor; oldFogDensity = RenderSettings.fogDensity; oldFogMode = RenderSettings.fogMode;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.2f, 0.18f, 0.17f);
-            RenderSettings.ambientEquatorColor = new Color(0.17f, 0.12f, 0.08f);
-            RenderSettings.ambientGroundColor = new Color(0.07f, 0.05f, 0.04f);
+            RenderSettings.ambientSkyColor = Night.AmbientSky;   // gradient: cool sky, neutral equator, dark warm ground keeps shadow sides alive
+            RenderSettings.ambientEquatorColor = Night.AmbientEquator;
+            RenderSettings.ambientGroundColor = Night.AmbientGround;
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Exponential;
-            RenderSettings.fogColor = new Color(0.17f, 0.12f, 0.085f); RenderSettings.fogDensity = 0.02f;
+            RenderSettings.fogColor = Night.Fog; RenderSettings.fogDensity = 0.016f;   // fog tinted from the shadow value
             Shafts();
         }
 
@@ -247,7 +299,7 @@ namespace Codebound.Game
                 go.AddComponent<MeshFilter>().sharedMesh = Cone(window ? 0.6f : 0.35f, r1, len);
                 var m = new Material(shader);
                 m.SetColor("_Color", l.color);
-                m.SetFloat("_Intensity", window ? 0.07f : 0.11f);
+                m.SetFloat("_Intensity", window ? 0.035f : 0.07f);   // night: faint moonlight haze, the lamp cones carry the scene
                 var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = m; mr.shadowCastingMode = ShadowCastingMode.Off;
             }
         }
@@ -275,9 +327,6 @@ namespace Codebound.Game
         {
             Vector3 P(string n) { var t = Find(root.transform, "Mark_" + n); if (t == null) throw new Exception("menu stage: no marker " + n); return t.position; }
             overPos = P("Cam_Overview"); overLook = P("Cam_Overview_Look");
-            overPos -= (overLook - overPos).normalized * 1.2f;   // a step back: the whole station and the line behind it
-            overPos += Vector3.up * 0.6f;   // a little higher and 7° towards the line: the arms and belts read between the panel and the terminal
-            overLook = overPos + Quaternion.Euler(0, -7, 0) * (overLook - overPos);
             screen[0] = P("Screen_TL"); screen[1] = P("Screen_TR"); screen[2] = P("Screen_BR"); screen[3] = P("Screen_BL");
             screenCenter = (screen[0] + screen[1] + screen[2] + screen[3]) / 4;
             screenNormal = Vector3.Cross(screen[1] - screen[0], screen[3] - screen[0]).normalized;
@@ -317,6 +366,13 @@ namespace Codebound.Game
                 trolleyA = trolley.position + (ca.position - mid); trolleyB = trolley.position + (cb.position - mid);
             }
             else trolley = null;
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (!t.name.StartsWith("Shuttle_") || !t.TryGetComponent<Renderer>(out var r)) continue;
+                var ext = r.bounds.extents;   // they drive along their long side
+                var axis = ext.x >= ext.z ? Vector3.right : Vector3.forward;
+                shuttles.Add((t, t.position, axis, (t.name.GetHashCode() & 255) / 255f, t.rotation));
+            }
 
             factory = new MenuFactory(this, root.transform);   // belts, arms, machine cycles, vibration, particles
         }
@@ -381,11 +437,12 @@ namespace Codebound.Game
             var vol = vgo.AddComponent<Volume>();
             vol.isGlobal = true; vol.priority = 10;
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
-            var bloom = profile.Add<Bloom>(true); bloom.threshold.Override(1.0f); bloom.intensity.Override(0.9f); bloom.scatter.Override(0.72f); bloom.tint.Override(new Color(1f, 0.85f, 0.7f));
+            var bloom = profile.Add<Bloom>(true); bloom.threshold.Override(1.2f); bloom.intensity.Override(0.35f); bloom.scatter.Override(0.7f);   // craft-game-floors, moody sci-fi: glow on accents only
             var tone = profile.Add<Tonemapping>(true); tone.mode.Override(TonemappingMode.ACES);
-            var ca = profile.Add<ColorAdjustments>(true); ca.postExposure.Override(1.05f); ca.contrast.Override(16f); ca.saturation.Override(10f);
-            var vig = profile.Add<Vignette>(true); vig.intensity.Override(0.32f); vig.smoothness.Override(0.5f);
-            var smh = profile.Add<ShadowsMidtonesHighlights>(true); smh.shadows.Override(new Vector4(0.95f, 0.98f, 1.08f, 0)); smh.highlights.Override(new Vector4(1.06f, 1.0f, 0.92f, 0));
+            var ca = profile.Add<ColorAdjustments>(true); ca.postExposure.Override(0.75f); ca.contrast.Override(12f); ca.saturation.Override(-5f);
+            var vig = profile.Add<Vignette>(true); vig.intensity.Override(0.3f); vig.smoothness.Override(0.5f);
+            var smh = profile.Add<ShadowsMidtonesHighlights>(true); smh.shadows.Override(new Vector4(0.95f, 0.98f, 1.08f, 0)); smh.highlights.Override(new Vector4(1f, 1f, 1f, 0));
+            var wb = profile.Add<WhiteBalance>(true); wb.temperature.Override(-8f);
             vol.sharedProfile = profile;
             Place(0);
         }
@@ -397,14 +454,15 @@ namespace Codebound.Game
         {
             FitTerminal();
             float e = Ease(k);
-            // an arc: rise a little and swing out, so the camera never cuts through the desk or the cabinets
-            var mid = Vector3.Lerp(overPos, termPos, 0.5f) + Vector3.up * 0.6f + (overPos - termPos).normalized * 0.4f;
-            var a = Vector3.Lerp(overPos, mid, e); var b = Vector3.Lerp(mid, termPos, e);
-            var pos = Vector3.Lerp(a, b, e);
-            var look = Vector3.Lerp(overLook, termLook, Mathf.SmoothStep(0, 1, Mathf.Clamp01(e * 1.15f)));
-            var breathe = ready && Ui.Animate && k < 0.01f ? new Vector3(Mathf.Sin(Time.unscaledTime * 0.21f) * 0.12f, Mathf.Sin(Time.unscaledTime * 0.17f) * 0.05f, 0) : Vector3.zero;
+            // one eased curve drives both position and orientation (a gentle rise in the middle), so the flight never
+            // changes direction; the idle drift fades out with the same curve instead of snapping off when the flight starts
+            var mid = Vector3.Lerp(overPos, termPos, 0.5f) + Vector3.up * 0.35f;
+            var pos = Vector3.Lerp(Vector3.Lerp(overPos, mid, e), Vector3.Lerp(mid, termPos, e), e);
+            var rot = Quaternion.Slerp(Quaternion.LookRotation(overLook - overPos, Vector3.up), Quaternion.LookRotation(termLook - termPos, Vector3.up), e);
+            float ut = Time.unscaledTime;   // idle drift: slow, organic (Perlin), a little parallax; it fades out with the flight
+            var breathe = ready && Ui.Animate ? new Vector3((Mathf.PerlinNoise(ut * 0.045f, 1.3f) - 0.5f) * 0.6f, (Mathf.PerlinNoise(ut * 0.038f, 7.1f) - 0.5f) * 0.22f, (Mathf.PerlinNoise(ut * 0.031f, 3.7f) - 0.5f) * 0.4f) * (1 - e) : Vector3.zero;
             cam.transform.position = pos + breathe;
-            cam.transform.rotation = Quaternion.LookRotation(look - cam.transform.position, Vector3.up);
+            cam.transform.rotation = rot;
             cam.fieldOfView = Mathf.Lerp(overFov, termFov, e);
         }
 
@@ -430,8 +488,25 @@ namespace Codebound.Game
             bool motion = Ui.Animate;
             foreach (var (tr, speed) in spinners) if (motion) tr.Rotate(Vector3.up, speed * dt, Space.World);
             foreach (var (r, period, phase) in blinkers) if (r != null) r.enabled = !motion || Mathf.Repeat(t / period + phase, 1f) < 0.55f;
-            foreach (var (l, baseI, seed) in fires) l.intensity = baseI * (motion ? 0.7f + 0.3f * Mathf.PerlinNoise(t * 6f, seed) : 1f);
+            foreach (var (l, baseI, seed) in fires)
+            {
+                if (l.name.Contains("Warn"))   // warning beacons sweep like a rotating lamp: a sharp flash once a turn
+                    l.intensity = baseI * (motion ? 0.12f + 1.6f * Mathf.Pow(Mathf.Max(0, Mathf.Sin(t * 5.6f + seed)), 6) : 1f);
+                else l.intensity = baseI * (motion ? 0.7f + 0.3f * Mathf.PerlinNoise(t * 6f, seed) : 1f);
+            }
             if (trolley != null && motion) trolley.position = Vector3.Lerp(trolleyA, trolleyB, 0.5f - 0.5f * Mathf.Cos(t * 0.35f));
+            if (motion) foreach (var (tr, home, axis, seed, homeRot) in shuttles)
+                {   // drive A -> B, stop, turn on the spot (AGVs) or reverse (forklift), drive back: minimum-jerk on every move
+                    bool fork = tr.name.EndsWith("Fork");
+                    float k = Mathf.Repeat(t / 44f + seed, 1f), s, turn;   // 14 m in ~16.7 s: peak ~1.5 m/s, like a real AGV
+                    if (k < 0.06f) { s = 0; turn = 180 + 180 * MenuFactory.Quintic((k + 0.06f) / 0.12f); }
+                    else if (k < 0.44f) { s = MenuFactory.Quintic((k - 0.06f) / 0.38f); turn = 0; }
+                    else if (k < 0.56f) { s = 1; turn = 180 * MenuFactory.Quintic((k - 0.44f) / 0.12f); }
+                    else if (k < 0.94f) { s = 1 - MenuFactory.Quintic((k - 0.56f) / 0.38f); turn = 180; }
+                    else { s = 0; turn = 180 + 180 * MenuFactory.Quintic((k - 0.94f) / 0.12f); }
+                    tr.position = home + axis * (s * 2f - 1f) * (fork ? 3f : 7f);   // the forklift only shunts near the dock
+                    tr.rotation = fork ? homeRot : Quaternion.AngleAxis(turn, Vector3.up) * homeRot;
+                }
             factory?.Tick(dt, t, motion);
             if (cursor != null)
             {   // the line's live counters and a blinking cursor; the text is rebuilt only when it changes

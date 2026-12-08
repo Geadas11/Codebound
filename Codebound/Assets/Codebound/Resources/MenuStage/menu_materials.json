@@ -1,0 +1,1842 @@
+{
+ "CB_AST_ Wood Matte Motif": {
+  "alpha": 1.0,
+  "color": [
+   0.2538,
+   0.1188,
+   0.0584
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.5
+ },
+ "CB_AST_Cardboard Box SQ01": {
+  "albedo": "tex/ast_01e4e8aa_textures_1k_cardboard_box_sq01_512x1024_diffuse_png",
+  "alpha": 1.0,
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 1.0,
+  "metal": 0.0,
+  "normal": "tex/ast_e8aa_textures_1k_cardboard_box_sq01_512x1024_sq01_normal_jpg",
+  "smooth": 0.5,
+  "tile": 1.0
+ },
+ "CB_AST_Crate_brown": {
+  "albedo": "tex/ast_industrial_crate_tex_texexport_crate_pbr_brown_basecolor_png",
+  "alpha": 1.0,
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 1.0,
+  "metal": 0.0,
+  "normal": "tex/ast_cgtrader_industrial_crate_tex_texexport_crate_pbr_normal_png",
+  "smooth": 0.5,
+  "tile": 1.0
+ },
+ "CB_AST_Exit_Plastic": {
+  "alpha": 1.0,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.5
+ },
+ "CB_AST_Exit_Wire2": {
+  "alpha": 1.0,
+  "color": [
+   0.6,
+   0.6,
+   0.6
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 1.0,
+  "smooth": 0.5
+ },
+ "CB_AST_M_AC2.003": {
+  "albedo": "tex/ast___imported_textures_ac_m_ac2_basecolor_png",
+  "alpha": 0.35,
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 1.0,
+  "metal": 0.0,
+  "normal": "tex/ast___imported_textures_ac_m_ac2_height_png",
+  "smooth": 0.5,
+  "tile": 1.0
+ },
+ "CB_AST_Outdoor electrical panel": {
+  "albedo": "tex/ast_door_electrical_panel_outdoor_electrical_panel_basecolor_jpg",
+  "alpha": 1.0,
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 1.0,
+  "metal": 0.0,
+  "normal": "tex/ast_outdoor_electrical_panel_outdoor_electrical_panel_normal_jpg",
+  "smooth": 0.5,
+  "tile": 1.0
+ },
+ "CB_AST_PX_Fire_Extinguisher_01_LOD0": {
+  "albedo": "tex/ast_-ba971d520ff7_textures_2k_px_fire_extinguisher_01_albedo_jpg",
+  "alpha": 1.0,
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 1.0,
+  "metal": 0.0,
+  "normal": "tex/ast_1d520ff7_textures_2k_px_fire_extinguisher_01_normal_lod0_jpg",
+  "smooth": 0.5,
+  "tile": 1.0
+ },
+ "CB_AST_Pallete": {
+  "albedo": "tex/ast___imported_cgtrader_textures_pallete_basecolor_png",
+  "alpha": 1.0,
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 1.0,
+  "metal": 0.0,
+  "normal": "tex/ast___imported_cgtrader_textures_pallete_normal_png",
+  "smooth": 0.5,
+  "tile": 1.0
+ },
+ "CB_AST_ROB_black": {
+  "alpha": 1.0,
+  "color": [
+   0.0054,
+   0.0054,
+   0.0054
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.5
+ },
+ "CB_AST_ROB_blue": {
+  "albedo": "tex/ast_4c07-8b8d-4a8f4fed687f_textures_2k_metal032_2k-png_color_jpg",
+  "alpha": 1.0,
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 1.0,
+  "metal": 1.0,
+  "smooth": 0.5,
+  "tile": 1.0
+ },
+ "CB_AST_ROB_metalic": {
+  "albedo": "tex/ast_4c07-8b8d-4a8f4fed687f_textures_2k_metal032_2k-png_color_jpg",
+  "alpha": 1.0,
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 1.0,
+  "metal": 1.0,
+  "smooth": 0.5,
+  "tile": 1.0
+ },
+ "CB_AST_ROB_red": {
+  "alpha": 1.0,
+  "color": [
+   0.8,
+   0.0009,
+   0.0045
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.5
+ },
+ "CB_AST_ROB_steel": {
+  "alpha": 1.0,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 1.0,
+  "smooth": 0.7
+ },
+ "CB_AST_Rubber wheel": {
+  "alpha": 1.0,
+  "color": [
+   0.0066,
+   0.0017,
+   0.0009
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.5
+ },
+ "CB_AST_Shelf": {
+  "albedo": "tex/ast_d_imported_cgtrader_warehouse_rack_textures_shelf_albedo_tga",
+  "alpha": 1.0,
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 1.0,
+  "metal": 0.0,
+  "smooth": 0.447,
+  "tile": 1.0
+ },
+ "CB_AST_Silver Metallic": {
+  "alpha": 1.0,
+  "color": [
+   0.6287,
+   0.6287,
+   0.6287
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 1.0,
+  "smooth": 0.5
+ },
+ "CB_AST_electricalboxes": {
+  "albedo": "tex/ast_rted_cgtrader_electrical_boxes_electricalboxes_basecolor_png",
+  "alpha": 1.0,
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 1.0,
+  "metal": 0.0,
+  "normal": "tex/ast_mported_cgtrader_electrical_boxes_electricalboxes_normal_png",
+  "smooth": 0.5,
+  "tile": 1.0
+ },
+ "CB_AST_industrial_wall_lamp": {
+  "albedo": "tex/ast_cf-686865a04a20_textures_2k_industrial_wall_lamp_diff_4k_jpg",
+  "alpha": 1.0,
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 1.0,
+  "metal": 0.0,
+  "normal": "tex/ast_-686865a04a20_textures_2k_industrial_wall_lamp_nor_gl_4k_exr",
+  "smooth": 0.5,
+  "tile": 1.0
+ },
+ "CB_AST_industrial_wall_lamp_glass": {
+  "albedo": "tex/ast_865a04a20_textures_2k_industrial_wall_lamp_glass_diff_4k_exr",
+  "alpha": 0.35,
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 1.0,
+  "metal": 0.0,
+  "normal": "tex/ast_5a04a20_textures_2k_industrial_wall_lamp_glass_nor_gl_4k_exr",
+  "smooth": 0.5,
+  "tile": 1.0
+ },
+ "CB_AST_m_container": {
+  "albedo": "tex/ast_container_basecolor",
+  "alpha": 1.0,
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 1.0,
+  "metal": 0.0,
+  "normal": "tex/ast_container_normal",
+  "smooth": 0.5,
+  "tile": 1.0
+ },
+ "CB_AST_weathered oil barrel": {
+  "albedo": "tex/ast_-8e68360ae851_textures_2k_weathered_oil_barrel_basecolor_jpg",
+  "alpha": 1.0,
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 1.0,
+  "metal": 0.0,
+  "normal": "tex/ast_71a-8e68360ae851_textures_2k_weathered_oil_barrel_normal_exr",
+  "smooth": 0.5,
+  "tile": 1.0
+ },
+ "CB_AST_weathered oil barrel.001": {
+  "albedo": "tex/ast_8360ae851_textures_2k_weathered_oil_barrel_001_basecolor_jpg",
+  "alpha": 1.0,
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 1.0,
+  "metal": 0.0,
+  "normal": "tex/ast_8e68360ae851_textures_2k_weathered_oil_barrel_001_normal_exr",
+  "smooth": 0.5,
+  "tile": 1.0
+ },
+ "CB_AST_wooden pallet": {
+  "albedo": "tex/ast_7b-871a-8e68360ae851_textures_2k_wooden_pallet_basecolor_jpg",
+  "alpha": 1.0,
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 1.0,
+  "metal": 0.0,
+  "normal": "tex/ast_-497b-871a-8e68360ae851_textures_2k_wooden_pallet_normal_exr",
+  "smooth": 0.5,
+  "tile": 1.0
+ },
+ "CB_MAT_ASPHALT_001": {
+  "albedo": "tex/hangar_concrete_floor_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.0467,
+   0.0467,
+   0.051
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.1884,
+  "metal": 0.0,
+  "normal": "tex/hangar_concrete_floor_nor_gl",
+  "nstr": 0.5,
+  "smooth": 0.22,
+  "tile": 2.0
+ },
+ "CB_MAT_BARK_001": {
+  "alpha": 1.0,
+  "color": [
+   0.125,
+   0.085,
+   0.055
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.22
+ },
+ "CB_MAT_BELT_RUBBER_001": {
+  "alpha": 1.0,
+  "color": [
+   0.0425,
+   0.0425,
+   0.0465
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.37
+ },
+ "CB_MAT_CABLE_BLACK_001": {
+  "albedo": "tex/rubberized_track_diff_2k",
+  "alpha": 1.0,
+  "color": [
+   0.0275,
+   0.0275,
+   0.0295
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.3007,
+  "metal": 0.0,
+  "normal": "tex/rubberized_track_nor_gl_2k",
+  "nstr": 0.25,
+  "smooth": 0.57,
+  "tile": 0.5
+ },
+ "CB_MAT_CARDBOARD_001": {
+  "alpha": 1.0,
+  "color": [
+   0.49,
+   0.3567,
+   0.2
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.27
+ },
+ "CB_MAT_CLADDING_GRAPHITE_001": {
+  "albedo": "tex/corrugated_iron_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.1333,
+   0.1383,
+   0.1417
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.3434,
+  "metal": 0.45,
+  "normal": "tex/corrugated_iron_02_nor_gl",
+  "nstr": 0.8,
+  "smooth": 0.62,
+  "tile": 2.7
+ },
+ "CB_MAT_CLADDING_SILVER_001": {
+  "albedo": "tex/corrugated_iron_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.15,
+   0.17,
+   0.19
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.3434,
+  "metal": 0.6,
+  "normal": "tex/corrugated_iron_02_nor_gl",
+  "nstr": 0.8,
+  "smooth": 0.5,
+  "tile": 2.7
+ },
+ "CB_MAT_CONCRETE_FLOOR_001": {
+  "alpha": 1.0,
+  "color": [
+   0.2675,
+   0.2583,
+   0.2408
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "size": 32.0,
+  "smooth": 0.34,
+  "tex": "menu_floor",
+  "x0": -26.0,
+  "y0": -40.0
+ },
+ "CB_MAT_CONCRETE_RAW_001": {
+  "albedo": "tex/hangar_concrete_floor_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.3767,
+   0.3667,
+   0.34
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.1901,
+  "metal": 0.0,
+  "normal": "tex/hangar_concrete_floor_nor_gl",
+  "nstr": 0.5,
+  "smooth": 0.24,
+  "tile": 2.0
+ },
+ "CB_MAT_CONTAINER_GREY_001": {
+  "albedo": "tex/painted_metal_shutter_diff_2k",
+  "alpha": 1.0,
+  "color": [
+   0.2833,
+   0.2767,
+   0.2667
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.5132,
+  "metal": 0.4,
+  "normal": "tex/painted_metal_shutter_nor_gl_2k",
+  "nstr": 0.35,
+  "smooth": 0.52,
+  "tile": 1.5
+ },
+ "CB_MAT_CONTAINER_ORANGE_001": {
+  "albedo": "tex/painted_metal_shutter_diff_2k",
+  "alpha": 1.0,
+  "color": [
+   0.5067,
+   0.1833,
+   0.0567
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.5132,
+  "metal": 0.4,
+  "normal": "tex/painted_metal_shutter_nor_gl_2k",
+  "nstr": 0.35,
+  "smooth": 0.52,
+  "tile": 1.5
+ },
+ "CB_MAT_DECAL_GRIME_001": {
+  "alpha": 0.35,
+  "color": [
+   0.03,
+   0.028,
+   0.025
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.65
+ },
+ "CB_MAT_DIRTY_GLASS": {
+  "alpha": 0.35,
+  "color": [
+   0.675,
+   0.67,
+   0.65
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.96
+ },
+ "CB_MAT_DOOR_SECTIONAL_001": {
+  "albedo": "tex/metal_plate_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.31,
+   0.33,
+   0.35
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.2859,
+  "metal": 0.2,
+  "normal": "tex/metal_plate_02_nor_gl",
+  "nstr": 0.3,
+  "smooth": 0.52,
+  "tile": 2.0
+ },
+ "CB_MAT_DUSTY_SURFACE": {
+  "alpha": 1.0,
+  "color": [
+   0.12,
+   0.13,
+   0.14
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.2,
+  "smooth": 0.4
+ },
+ "CB_MAT_EMISSIVE_LED_001": {
+  "alpha": 1.0,
+  "color": [
+   0.855,
+   0.837,
+   0.792
+  ],
+  "emit": [
+   25.0,
+   23.75,
+   21.5
+  ],
+  "metal": 0.0,
+  "smooth": 0.72
+ },
+ "CB_MAT_EMISSIVE_MOLTEN_001": {
+  "alpha": 1.0,
+  "color": [
+   0.95,
+   0.275,
+   0.035
+  ],
+  "emit": [
+   4.5,
+   1.35,
+   0.135
+  ],
+  "metal": 0.0,
+  "smooth": 0.52
+ },
+ "CB_MAT_EMISSIVE_OFFICE_001": {
+  "alpha": 1.0,
+  "color": [
+   0.81,
+   0.765,
+   0.648
+  ],
+  "emit": [
+   3.0,
+   2.7,
+   2.16
+  ],
+  "metal": 0.0,
+  "smooth": 0.62
+ },
+ "CB_MAT_EMISSIVE_SCREEN_001": {
+  "alpha": 1.0,
+  "color": [
+   0.027,
+   0.18,
+   0.225
+  ],
+  "emit": [
+   0.75,
+   2.55,
+   3.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.92
+ },
+ "CB_MAT_EMISSIVE_SPARK_001": {
+  "alpha": 1.0,
+  "color": [
+   0.9,
+   0.63,
+   0.27
+  ],
+  "emit": [
+   40.0,
+   26.0,
+   10.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.62
+ },
+ "CB_MAT_EMISSIVE_WHITE_001": {
+  "alpha": 1.0,
+  "color": [
+   0.81,
+   0.81,
+   0.765
+  ],
+  "emit": [
+   8.0,
+   7.6,
+   6.8
+  ],
+  "metal": 0.0,
+  "smooth": 0.72
+ },
+ "CB_MAT_EXIT_SIGN_001": {
+  "alpha": 1.0,
+  "color": [
+   0.09,
+   0.63,
+   0.27
+  ],
+  "emit": [
+   0.9,
+   6.0,
+   2.4
+  ],
+  "metal": 0.0,
+  "smooth": 0.82
+ },
+ "CB_MAT_FENCE_MESH_001": {
+  "alpha": 0.35,
+  "color": [
+   0.112,
+   0.112,
+   0.112
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.6,
+  "smooth": 0.62
+ },
+ "CB_MAT_FLOOR_PAINT_BLUE_001": {
+  "albedo": "tex/neutral_hangar_concrete_floor_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.1267,
+   0.1967,
+   0.3267
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.6995,
+  "metal": 0.0,
+  "normal": "tex/hangar_concrete_floor_nor_gl",
+  "nstr": 0.5,
+  "smooth": 0.57,
+  "tile": 2.0
+ },
+ "CB_MAT_FLOOR_PAINT_GREEN_001": {
+  "albedo": "tex/neutral_hangar_concrete_floor_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.14,
+   0.3,
+   0.17
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.6995,
+  "metal": 0.0,
+  "normal": "tex/hangar_concrete_floor_nor_gl",
+  "nstr": 0.5,
+  "smooth": 0.57,
+  "tile": 2.0
+ },
+ "CB_MAT_FLOOR_PAINT_WHITE_001": {
+  "albedo": "tex/neutral_hangar_concrete_floor_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.5667,
+   0.5633,
+   0.54
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.6995,
+  "metal": 0.0,
+  "normal": "tex/hangar_concrete_floor_nor_gl",
+  "nstr": 0.5,
+  "smooth": 0.57,
+  "tile": 2.0
+ },
+ "CB_MAT_FOLIAGE_001": {
+  "alpha": 1.0,
+  "color": [
+   0.095,
+   0.165,
+   0.05
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.32
+ },
+ "CB_MAT_GLASS_001": {
+  "alpha": 0.35,
+  "color": [
+   0.575,
+   0.675,
+   0.725
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "smooth": 1.04
+ },
+ "CB_MAT_GLASS_TINTED_001": {
+  "alpha": 1.0,
+  "color": [
+   0.07,
+   0.09,
+   0.11
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.3,
+  "smooth": 1.07
+ },
+ "CB_MAT_GRATING_001": {
+  "albedo": "tex/metal_plate_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.205,
+   0.2125,
+   0.22
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.2859,
+  "metal": 0.8,
+  "normal": "tex/metal_plate_02_nor_gl",
+  "nstr": 0.3,
+  "smooth": 0.62,
+  "tile": 2.0
+ },
+ "CB_MAT_GREASY_METAL": {
+  "albedo": "tex/metal_plate_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.25,
+   0.25,
+   0.24
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.2859,
+  "metal": 0.9,
+  "normal": "tex/metal_plate_02_nor_gl",
+  "nstr": 0.3,
+  "smooth": 0.7,
+  "tile": 2.0
+ },
+ "CB_MAT_GROUND_GRAVEL_001": {
+  "albedo": "tex/hangar_concrete_floor_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.1533,
+   0.145,
+   0.11
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.1884,
+  "metal": 0.0,
+  "normal": "tex/hangar_concrete_floor_nor_gl",
+  "nstr": 0.5,
+  "smooth": 0.17,
+  "tile": 2.0
+ },
+ "CB_MAT_HAZARD_STRIPES_001": {
+  "alpha": 1.0,
+  "color": [
+   0.5233,
+   0.3733,
+   0.0333
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.52
+ },
+ "CB_MAT_INSULATOR_PORCELAIN_001": {
+  "alpha": 1.0,
+  "color": [
+   0.29,
+   0.115,
+   0.055
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "smooth": 1.0
+ },
+ "CB_MAT_LIGHT_AMBER_001": {
+  "alpha": 1.0,
+  "color": [
+   0.63,
+   0.36,
+   0.045
+  ],
+  "emit": [
+   4.0,
+   2.2,
+   0.32
+  ],
+  "metal": 0.0,
+  "smooth": 0.82
+ },
+ "CB_MAT_LIGHT_BLUE_001": {
+  "alpha": 1.0,
+  "color": [
+   0.09,
+   0.27,
+   0.72
+  ],
+  "emit": [
+   0.8,
+   2.0,
+   4.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.82
+ },
+ "CB_MAT_LIGHT_GREEN_001": {
+  "alpha": 1.0,
+  "color": [
+   0.09,
+   0.54,
+   0.135
+  ],
+  "emit": [
+   1.0,
+   5.0,
+   1.5
+  ],
+  "metal": 0.0,
+  "smooth": 0.82
+ },
+ "CB_MAT_LIGHT_RED_001": {
+  "alpha": 1.0,
+  "color": [
+   0.45,
+   0.045,
+   0.027
+  ],
+  "emit": [
+   1.5,
+   0.12,
+   0.06
+  ],
+  "metal": 0.0,
+  "smooth": 0.82
+ },
+ "CB_MAT_LOUVRE_DARK_001": {
+  "albedo": "tex/metal_plate_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.05,
+   0.0525,
+   0.0575
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.2859,
+  "metal": 0.7,
+  "normal": "tex/metal_plate_02_nor_gl",
+  "nstr": 0.3,
+  "smooth": 0.57,
+  "tile": 2.0
+ },
+ "CB_MAT_MACHINE_BODY_001": {
+  "albedo": "tex/blue_metal_plate_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.1233,
+   0.14,
+   0.1633
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.2306,
+  "metal": 0.35,
+  "normal": "tex/blue_metal_plate_nor_gl",
+  "nstr": 0.35,
+  "smooth": 0.7,
+  "tile": 2.5
+ },
+ "CB_MAT_METAL_DARK_001": {
+  "albedo": "tex/metal_plate_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.065,
+   0.0675,
+   0.0725
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.2914,
+  "metal": 0.85,
+  "normal": "tex/metal_plate_02_nor_gl",
+  "nstr": 0.4,
+  "smooth": 0.62,
+  "tile": 2.0
+ },
+ "CB_MAT_METAL_OXIDIZED_001": {
+  "albedo": "tex/metal_plate_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.235,
+   0.12,
+   0.06
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.2859,
+  "metal": 0.4,
+  "normal": "tex/metal_plate_02_nor_gl",
+  "nstr": 0.3,
+  "smooth": 0.27,
+  "tile": 2.0
+ },
+ "CB_MAT_PAINT_CAR_BLACK_001": {
+  "albedo": "tex/painted_metal_shutter_diff_2k",
+  "alpha": 1.0,
+  "color": [
+   0.0277,
+   0.0277,
+   0.0324
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.5132,
+  "metal": 0.6,
+  "normal": "tex/painted_metal_shutter_nor_gl_2k",
+  "nstr": 0.35,
+  "smooth": 0.87,
+  "tile": 1.5
+ },
+ "CB_MAT_PAINT_CAR_BLUE_001": {
+  "albedo": "tex/painted_metal_shutter_diff_2k",
+  "alpha": 1.0,
+  "color": [
+   0.0463,
+   0.1295,
+   0.37
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.5132,
+  "metal": 0.6,
+  "normal": "tex/painted_metal_shutter_nor_gl_2k",
+  "nstr": 0.35,
+  "smooth": 0.87,
+  "tile": 1.5
+ },
+ "CB_MAT_PAINT_CAR_RED_001": {
+  "albedo": "tex/painted_metal_shutter_diff_2k",
+  "alpha": 1.0,
+  "color": [
+   0.4625,
+   0.037,
+   0.0277
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.5132,
+  "metal": 0.6,
+  "normal": "tex/painted_metal_shutter_nor_gl_2k",
+  "nstr": 0.35,
+  "smooth": 0.87,
+  "tile": 1.5
+ },
+ "CB_MAT_PAINT_CAR_SILVER_001": {
+  "albedo": "tex/painted_metal_shutter_diff_2k",
+  "alpha": 1.0,
+  "color": [
+   0.4625,
+   0.481,
+   0.4995
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.5132,
+  "metal": 0.6,
+  "normal": "tex/painted_metal_shutter_nor_gl_2k",
+  "nstr": 0.35,
+  "smooth": 0.87,
+  "tile": 1.5
+ },
+ "CB_MAT_PAINT_CAR_WHITE_001": {
+  "albedo": "tex/painted_metal_shutter_diff_2k",
+  "alpha": 1.0,
+  "color": [
+   0.74,
+   0.74,
+   0.7215
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.5132,
+  "metal": 0.6,
+  "normal": "tex/painted_metal_shutter_nor_gl_2k",
+  "nstr": 0.35,
+  "smooth": 0.87,
+  "tile": 1.5
+ },
+ "CB_MAT_PAINT_ORANGE_001": {
+  "albedo": "tex/neutral_painted_metal_shutter_diff_2k",
+  "alpha": 1.0,
+  "color": [
+   0.825,
+   0.25,
+   0.03
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.7,
+  "metal": 0.2,
+  "normal": "tex/painted_metal_shutter_nor_gl_2k",
+  "nstr": 0.35,
+  "smooth": 0.62,
+  "tile": 1.5
+ },
+ "CB_MAT_PAINT_TRUCK_ORANGE_001": {
+  "albedo": "tex/painted_metal_shutter_diff_2k",
+  "alpha": 1.0,
+  "color": [
+   0.74,
+   0.2498,
+   0.037
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.5132,
+  "metal": 0.6,
+  "normal": "tex/painted_metal_shutter_nor_gl_2k",
+  "nstr": 0.35,
+  "smooth": 0.87,
+  "tile": 1.5
+ },
+ "CB_MAT_PAINT_YELLOW_001": {
+  "albedo": "tex/neutral_painted_metal_shutter_diff_2k",
+  "alpha": 1.0,
+  "color": [
+   0.775,
+   0.54,
+   0.035
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.7,
+  "metal": 0.0,
+  "normal": "tex/painted_metal_shutter_nor_gl_2k",
+  "nstr": 0.35,
+  "smooth": 0.57,
+  "tile": 1.5
+ },
+ "CB_MAT_PIPE_AIR_BLUE_001": {
+  "albedo": "tex/neutral_metal_plate_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.09,
+   0.225,
+   0.45
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.6998,
+  "metal": 0.3,
+  "normal": "tex/metal_plate_02_nor_gl",
+  "nstr": 0.3,
+  "smooth": 0.67,
+  "tile": 2.0
+ },
+ "CB_MAT_PIPE_FIRE_RED_001": {
+  "albedo": "tex/neutral_metal_plate_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.5,
+   0.055,
+   0.035
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.6998,
+  "metal": 0.3,
+  "normal": "tex/metal_plate_02_nor_gl",
+  "nstr": 0.3,
+  "smooth": 0.67,
+  "tile": 2.0
+ },
+ "CB_MAT_PIPE_INSULATED_001": {
+  "albedo": "tex/neutral_metal_plate_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.56,
+   0.57,
+   0.58
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.6998,
+  "metal": 0.9,
+  "normal": "tex/metal_plate_02_nor_gl",
+  "nstr": 0.3,
+  "smooth": 0.77,
+  "tile": 2.0
+ },
+ "CB_MAT_PIPE_WATER_GREEN_001": {
+  "albedo": "tex/metal_plate_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.07,
+   0.285,
+   0.14
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.2859,
+  "metal": 0.3,
+  "normal": "tex/metal_plate_02_nor_gl",
+  "nstr": 0.3,
+  "smooth": 0.67,
+  "tile": 2.0
+ },
+ "CB_MAT_PORT_BLACK_001": {
+  "albedo": "tex/metal_plate_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.009,
+   0.009,
+   0.0108
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.2859,
+  "metal": 0.0,
+  "normal": "tex/metal_plate_02_nor_gl",
+  "nstr": 0.3,
+  "smooth": 0.52,
+  "tile": 2.0
+ },
+ "CB_MAT_ROBOT_PAINT_001": {
+  "albedo": "tex/painted_metal_shutter_diff_2k",
+  "alpha": 1.0,
+  "color": [
+   0.5967,
+   0.5933,
+   0.5733
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.5132,
+  "metal": 0.1,
+  "normal": "tex/painted_metal_shutter_nor_gl_2k",
+  "nstr": 0.35,
+  "smooth": 0.77,
+  "tile": 1.5
+ },
+ "CB_MAT_ROCK_001": {
+  "albedo": "tex/hangar_concrete_floor_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.25,
+   0.235,
+   0.21
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.1884,
+  "metal": 0.0,
+  "normal": "tex/hangar_concrete_floor_nor_gl",
+  "nstr": 0.5,
+  "smooth": 0.27,
+  "tile": 2.0
+ },
+ "CB_MAT_ROOF_SHEET_001": {
+  "albedo": "tex/corrugated_iron_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.1633,
+   0.16,
+   0.16
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.3434,
+  "metal": 0.3,
+  "normal": "tex/corrugated_iron_02_nor_gl",
+  "nstr": 0.8,
+  "smooth": 0.52,
+  "tile": 2.7
+ },
+ "CB_MAT_RUBBER_001": {
+  "albedo": "tex/rubberized_track_diff_2k",
+  "alpha": 1.0,
+  "color": [
+   0.0325,
+   0.0325,
+   0.0325
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.3007,
+  "metal": 0.0,
+  "normal": "tex/rubberized_track_nor_gl_2k",
+  "nstr": 0.25,
+  "smooth": 0.27,
+  "tile": 0.5
+ },
+ "CB_MAT_RUST_LIGHT": {
+  "albedo": "tex/metal_plate_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.2,
+   0.09,
+   0.04
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.2859,
+  "metal": 0.4,
+  "normal": "tex/metal_plate_02_nor_gl",
+  "nstr": 0.3,
+  "smooth": 0.25,
+  "tile": 2.0
+ },
+ "CB_MAT_SCRATCHED_STEEL": {
+  "albedo": "tex/neutral_metal_plate_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.55,
+   0.55,
+   0.54
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.6998,
+  "metal": 1.0,
+  "normal": "tex/metal_plate_02_nor_gl",
+  "nstr": 0.3,
+  "smooth": 0.67,
+  "tile": 2.0
+ },
+ "CB_MAT_STEEL_001": {
+  "albedo": "tex/neutral_metal_plate_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.505,
+   0.515,
+   0.525
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.6998,
+  "metal": 1.0,
+  "normal": "tex/metal_plate_02_nor_gl",
+  "nstr": 0.3,
+  "smooth": 0.74,
+  "tile": 2.0
+ },
+ "CB_MAT_STRUCTURE_PAINTED_001": {
+  "albedo": "tex/blue_metal_plate_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.3,
+   0.315,
+   0.335
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.2306,
+  "metal": 0.4,
+  "normal": "tex/blue_metal_plate_nor_gl",
+  "nstr": 0.25,
+  "smooth": 0.57,
+  "tile": 2.5
+ },
+ "CB_MAT_SWITCHGEAR_GREY_001": {
+  "albedo": "tex/neutral_metal_plate_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.54,
+   0.56,
+   0.56
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.6998,
+  "metal": 0.2,
+  "normal": "tex/metal_plate_02_nor_gl",
+  "nstr": 0.3,
+  "smooth": 0.72,
+  "tile": 2.0
+ },
+ "CB_MAT_TANK_WHITE_001": {
+  "albedo": "tex/painted_metal_shutter_diff_2k",
+  "alpha": 1.0,
+  "color": [
+   0.6367,
+   0.62,
+   0.5833
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.5132,
+  "metal": 0.1,
+  "normal": "tex/painted_metal_shutter_nor_gl_2k",
+  "nstr": 0.35,
+  "smooth": 0.67,
+  "tile": 1.5
+ },
+ "CB_MAT_TOTE_BLUE_001": {
+  "albedo": "tex/rubberized_track_diff_2k",
+  "alpha": 1.0,
+  "color": [
+   0.055,
+   0.18,
+   0.38
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.3007,
+  "metal": 0.0,
+  "normal": "tex/rubberized_track_nor_gl_2k",
+  "nstr": 0.15,
+  "smooth": 0.62,
+  "tile": 0.4
+ },
+ "CB_MAT_TRACKBALL_001": {
+  "alpha": 1.0,
+  "color": [
+   0.035,
+   0.035,
+   0.0425
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.97
+ },
+ "CB_MAT_TRANSFORMER_GREY_001": {
+  "albedo": "tex/metal_plate_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.2467,
+   0.2667,
+   0.2367
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.2859,
+  "metal": 0.3,
+  "normal": "tex/metal_plate_02_nor_gl",
+  "nstr": 0.3,
+  "smooth": 0.62,
+  "tile": 2.0
+ },
+ "CB_MAT_WELD_CURTAIN_001": {
+  "alpha": 0.42,
+  "color": [
+   0.54,
+   0.045,
+   0.027
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.82
+ },
+ "CB_MAT_WOOD_PALLET_001": {
+  "albedo": "tex/wood_planks_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.36,
+   0.25,
+   0.14
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.3642,
+  "metal": 0.0,
+  "normal": "tex/wood_planks_nor_gl",
+  "nstr": 0.5,
+  "smooth": 0.32,
+  "tile": 1.5
+ },
+ "CB_MAT_WORN_RUBBER": {
+  "albedo": "tex/rubberized_track_diff_2k",
+  "alpha": 1.0,
+  "color": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.3007,
+  "metal": 0.0,
+  "normal": "tex/rubberized_track_nor_gl_2k",
+  "nstr": 0.25,
+  "smooth": 0.18,
+  "tile": 0.5
+ },
+ "CB_MAT_WS_FRAME_DARK": {
+  "albedo": "tex/metal_plate_02_Diffuse",
+  "alpha": 1.0,
+  "color": [
+   0.06,
+   0.065,
+   0.07
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.2859,
+  "metal": 0.55,
+  "normal": "tex/metal_plate_02_nor_gl",
+  "nstr": 0.3,
+  "smooth": 0.5,
+  "tile": 1.0
+ },
+ "CB_MAT_WS_KEYCAP": {
+  "alpha": 1.0,
+  "color": [
+   0.035,
+   0.037,
+   0.04
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.45
+ },
+ "CB_MAT_WS_KEYCAP_ORANGE": {
+  "alpha": 1.0,
+  "color": [
+   0.7,
+   0.22,
+   0.03
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.5
+ },
+ "CB_MAT_WS_PAINT_GRAPHITE": {
+  "albedo": "tex/painted_metal_shutter_diff_2k",
+  "alpha": 1.0,
+  "color": [
+   0.075,
+   0.085,
+   0.095
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.5132,
+  "metal": 0.12,
+  "normal": "tex/painted_metal_shutter_nor_gl_2k",
+  "nstr": 0.35,
+  "smooth": 0.5,
+  "tile": 1.5
+ },
+ "CB_MAT_WS_PAINT_ORANGE": {
+  "albedo": "tex/neutral_painted_metal_shutter_diff_2k",
+  "alpha": 1.0,
+  "color": [
+   0.78,
+   0.24,
+   0.03
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.7,
+  "metal": 0.15,
+  "normal": "tex/painted_metal_shutter_nor_gl_2k",
+  "nstr": 0.35,
+  "smooth": 0.62,
+  "tile": 1.5
+ },
+ "CB_MAT_WS_PAINT_YELLOW": {
+  "albedo": "tex/neutral_painted_metal_shutter_diff_2k",
+  "alpha": 1.0,
+  "color": [
+   0.82,
+   0.58,
+   0.04
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean": 0.7,
+  "metal": 0.1,
+  "normal": "tex/painted_metal_shutter_nor_gl_2k",
+  "nstr": 0.35,
+  "smooth": 0.6,
+  "tile": 1.5
+ },
+ "ScreenBg": {
+  "alpha": 1.0,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "emit": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "metal": 0.0,
+  "smooth": 0.5
+ }
+}
